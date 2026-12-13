@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#11100d">
+    <title>Burger Kingdom | Burgers Fit for Royalty</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+</head>
+<body class="home-page">
+    <header>
+        <a href="index.html" class="logo" aria-label="Burger Kingdom home">♛ BURGER KINGDOM</a>
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="Menu.html">Menu</a>
+            <a href="promotions.html">Offers</a>
+            <a href="rewards.html">Rewards</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="account.html" class="account-link">Login</a>
+            <a href="manage-promotions.html" class="staff-link" hidden>Staff Panel</a>
+            <a href="cart.html" class="cart-link" aria-label="View cart, 0 items">Cart (0)</a>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">
+                <span class="theme-icon" aria-hidden="true">☀</span>
+                <span class="theme-text">Light Mode</span>
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="home-hero" aria-labelledby="hero-title">
+            <div class="home-hero-copy">
+                <p class="eyebrow">EST. 2026 · PREMIUM BURGER HOUSE</p>
+                <h1 id="hero-title">Burgers Fit<br>for <span>Royalty.</span></h1>
+                <p>Pick your burger, add your favourite sides, and order online.</p>
+                <a href="Menu.html" class="gold-button">View Menu &amp; Order <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="home-hero-art">
+                <img src="assets/hero-burger.jpg" alt="" fetchpriority="high">
+                <span class="home-hero-caption">The Golden Crown</span>
+            </div>
+        </section>
+
+        <div class="home-content-container">
+            <section class="signature-section" id="signature" aria-labelledby="signature-title">
+                <div class="home-section-heading">
+                    <div>
+                        <h2 id="signature-title">Signature Burgers</h2>
+                    </div>
+                    <a class="text-link desktop-menu-link" href="Menu.html">View Full Menu <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="signature-grid" id="signature-products" aria-live="polite"></div>
+            </section>
+
+            <section class="featured-offer-section" id="featured-offer" aria-labelledby="offer-title" hidden>
+                <div class="featured-offer-copy" id="featured-offer-copy"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="home-footer">
+        <a href="index.html" class="logo">♛ BURGER KINGDOM</a>
+        <nav class="footer-nav" aria-label="Footer navigation">
+            <a href="Menu.html">Menu</a>
+            <a href="promotions.html">Offers</a>
+            <a href="rewards.html">Rewards</a>
+            <a href="feedback.html">Feedback</a>
+        </nav>
+        <a class="footer-contact" href="tel:+60165469180">+60 16-546-9180</a>
+        <p class="copyright">© 2026 Burger Kingdom. All Rights Reserved.</p>
+    </footer>
+
+    <script src="Script1.js"></script>
+    <script src="store.js"></script>
+    <script src="ui.js"></script>
+    <script src="promotions.js"></script>
+    <script src="home.js"></script>
+</body>
+</html>
