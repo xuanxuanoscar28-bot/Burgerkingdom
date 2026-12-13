@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Kingdom | My Account</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo">♛ BURGER KINGDOM</a>
+
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="Menu.html">Menu</a>
+            <a href="promotions.html">Offers</a>
+            <a href="rewards.html">Rewards</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="account.html" class="account-link">Login</a>
+            <a href="manage-promotions.html" class="staff-link" hidden>Staff Panel</a>
+            <a href="cart.html" class="cart-link" aria-label="View cart, 0 items">Cart (0)</a>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">
+                <span class="theme-icon">☀</span>
+                <span class="theme-text">Light Mode</span>
+            </button>
+        </nav>
+    </header>
+
+    <main id="account-page">
+        <section class="bk-hero">
+            <p class="eyebrow">YOUR ACCOUNT</p>
+            <h1>Welcome to the <span>Kingdom.</span></h1>
+            <p>Log in to place orders, collect points and send feedback. Staff and administrators use the same login.</p>
+        </section>
+        <section class="bk-page">
+            <div class="bk-container mid">
+                <div id="guest-view">
+                    <div class="bk-card" id="auth-tabs">
+                        <div class="tabs" role="tablist">
+                            <button type="button" class="tab" data-tab="login">Login</button>
+                            <button type="button" class="tab" data-tab="register">Create Account</button>
+                        </div>
+
+                        <div class="tab-panel" data-panel="login">
+                            <form id="login-form" novalidate>
+                                <div data-alert></div>
+                                <div class="field" data-field="email"><label>Email</label><input type="email" name="email" maxlength="80" autocomplete="username" placeholder="you@example.com"><small class="field-error"></small></div>
+                                <div class="field" data-field="password"><label>Password</label><input type="password" name="password" maxlength="64" autocomplete="current-password"><small class="field-error"></small></div>
+                                <div class="form-actions"><button type="submit" class="btn">Login</button></div>
+                            </form>
+                            <p class="auth-switch">New to the Kingdom? <button type="button" data-auth-register>Create an account</button></p>
+                            <details class="auth-help" id="forgot-password-panel">
+                                <summary>Forgot your password?</summary>
+                                <p>This demo uses a one-time recovery code instead of email. Enter the code you saved when you registered or generated it in your profile.</p>
+                                <form id="reset-password-form" novalidate>
+                                    <div data-alert></div>
+                                    <div class="field" data-field="email"><label>Email</label><input type="email" name="email" maxlength="80" autocomplete="username"><small class="field-error"></small></div>
+                                    <div class="field" data-field="recoveryCode"><label>Recovery code</label><input type="text" name="recoveryCode" maxlength="48" autocomplete="off" spellcheck="false"><small class="field-error"></small></div>
+                                    <div class="field" data-field="next"><label>New password</label><input type="password" name="next" maxlength="64" autocomplete="new-password"><small class="field-hint">8+ characters with upper-case, lower-case and a number.</small><small class="field-error"></small></div>
+                                    <div class="field" data-field="confirm"><label>Confirm new password</label><input type="password" name="confirm" maxlength="64" autocomplete="new-password"><small class="field-error"></small></div>
+                                    <div class="form-actions"><button type="submit" class="btn sm">Reset Password</button></div>
+                                </form>
+                            </details>
+                            <div class="demo-box" id="demo-accounts">
+                                <p class="muted-text">Demo accounts (click to fill):</p>
+                                <button type="button" class="btn sm outline" data-demo data-email="customer@example.com" data-pw="Customer@123">Customer</button>
+                                <button type="button" class="btn sm outline" data-demo data-email="staff@burgerkingdom.com" data-pw="Staff@123">Staff</button>
+                                <button type="button" class="btn sm outline" data-demo data-email="admin@burgerkingdom.com" data-pw="Admin@123">Admin</button>
+                            </div>
+                        </div>
+
+                        <div class="tab-panel" data-panel="register" hidden>
+                            <form id="register-form" novalidate>
+                                <div data-alert></div>
+                                <div class="field" data-field="name"><label>Full name</label><input type="text" name="name" maxlength="50" autocomplete="name"><small class="field-error"></small></div>
+                                <div class="form-row">
+                                    <div class="field" data-field="email"><label>Email</label><input type="email" name="email" maxlength="80" autocomplete="email"><small class="field-error"></small></div>
+                                    <div class="field" data-field="phone"><label>Mobile number</label><input type="text" name="phone" inputmode="tel" maxlength="16" placeholder="012-3456789" autocomplete="tel"><small class="field-error"></small></div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="field" data-field="password">
+                                        <label>Password</label>
+                                        <input type="password" name="password" maxlength="64" autocomplete="new-password" aria-describedby="password-strength">
+                                        <div class="password-strength">
+                                            <div class="strength-heading"><span>Password requirements</span><span id="password-strength-status" aria-live="polite">0 of 4 met</span></div>
+                                            <div id="password-strength" class="strength-track" role="meter" aria-label="Password requirements met" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><span id="password-strength-fill"></span></div>
+                                            <ul class="strength-rules">
+                                                <li data-password-rule="length">At least 8 characters</li>
+                                                <li data-password-rule="lower">A lowercase letter</li>
+                                                <li data-password-rule="upper">An uppercase letter</li>
+                                                <li data-password-rule="number">A number</li>
+                                            </ul>
+                                        </div>
+                                        <small class="field-error"></small>
+                                    </div>
+                                    <div class="field" data-field="confirm"><label>Confirm password</label><input type="password" name="confirm" maxlength="64" autocomplete="new-password"><small class="field-error"></small></div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="field" data-field="label"><label>Address label</label><input type="text" name="label" maxlength="30" placeholder="Home"><small class="field-error"></small></div>
+                                    <div class="field" data-field="address"><label>Delivery address</label><input type="text" name="address" maxlength="200" autocomplete="street-address" placeholder="Street, postcode and city"><small class="field-error"></small></div>
+                                </div>
+                                <div class="form-actions"><button type="submit" class="btn">Create Account</button></div>
+                                <p class="muted-text">New members receive 50 welcome points.</p>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="user-view" hidden>
+                    <div class="bk-card" id="profile-summary"></div>
+
+                    <div id="account-tabs">
+                        <div class="tabs profile-tabs" role="tablist" aria-label="Account sections">
+                            <button type="button" class="tab" id="profile-tab" role="tab" aria-controls="profile-panel" data-tab="profile">Profile</button>
+                            <button type="button" class="tab" id="security-tab" role="tab" aria-controls="security-panel" data-tab="security">Security</button>
+                            <button type="button" class="tab customer-only" id="addresses-tab" role="tab" aria-controls="addresses-panel" data-tab="addresses">Addresses</button>
+                            <button type="button" class="tab customer-only" id="orders-tab" role="tab" aria-controls="orders-panel" data-tab="orders">Orders</button>
+                            <button type="button" class="tab customer-only" id="billing-tab" role="tab" aria-controls="billing-panel" data-tab="billing">Billing</button>
+                            <button type="button" class="tab customer-only" id="payments-tab" role="tab" aria-controls="payments-panel" data-tab="payments">Payment Methods</button>
+                            <button type="button" class="tab" id="account-tab" role="tab" aria-controls="account-panel" data-tab="account">Account</button>
+                        </div>
+
+                        <section class="tab-panel profile-tab-panel" id="profile-panel" role="tabpanel" aria-labelledby="profile-tab" data-panel="profile">
+                            <div class="bk-grid two" id="account-profile-grid">
+                        <div class="bk-card" id="profile-card">
+                            <h3>Edit Profile</h3>
+                            <form id="profile-form" novalidate>
+                                <div data-alert></div>
+                                <div class="form-row">
+                                    <div class="field" data-field="name"><label>Full Name</label><input type="text" name="name" maxlength="50"><small class="field-error"></small></div>
+                                    <div class="field staff-only" data-field="staffId" hidden><label>Staff ID</label><input type="text" name="staffId" readonly><small class="field-error"></small></div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="field" data-field="email"><label>Email Address</label><input type="email" name="email" disabled><small class="field-error"></small></div>
+                                    <div class="field" data-field="phone"><label>Phone Number</label><input type="text" name="phone" inputmode="tel" maxlength="16"><small class="field-error"></small></div>
+                                </div>
+                                <div class="form-row staff-only" hidden>
+                                    <div class="field"><label>Account Role</label><input type="text" name="role" readonly></div>
+                                    <div class="field"><label>Account Status</label><input type="text" name="status" readonly></div>
+                                </div>
+                                <div class="form-row admin-only" hidden>
+                                    <div class="field"><label>Account Role</label><input type="text" name="adminRole" readonly></div>
+                                    <div class="field"><label>Account Status</label><input type="text" name="adminStatus" readonly></div>
+                                </div>
+                                <div class="form-actions"><button type="submit" class="btn" id="profile-submit">Save Profile</button></div>
+                            </form>
+                        </div>
+                            </div>
+                        </section>
+
+                        <section class="tab-panel profile-tab-panel" id="security-panel" role="tabpanel" aria-labelledby="security-tab" data-panel="security">
+                        <div class="bk-card" id="security-card">
+                            <h3 id="security-title">Change Password</h3>
+                            <div id="staff-security-summary" class="staff-only" hidden>
+                                <div class="staff-security-row">
+                                    <div><strong>Password</strong><p>Update your account password.</p></div>
+                                    <button type="button" class="btn outline" id="staff-change-password">Change Password</button>
+                                </div>
+                            </div>
+                            <form id="password-form" novalidate>
+                                <div data-alert></div>
+                                <div class="field" data-field="current"><label>Current password</label><input type="password" name="current" maxlength="64" autocomplete="current-password"><small class="field-error"></small></div>
+                                <div class="field" data-field="next"><label>New password</label><input type="password" name="next" maxlength="64" autocomplete="new-password"><small class="field-error"></small></div>
+                                <div class="field" data-field="confirm"><label>Confirm new password</label><input type="password" name="confirm" maxlength="64" autocomplete="new-password"><small class="field-error"></small></div>
+                                <div class="form-actions"><button type="submit" class="btn">Change Password</button></div>
+                            </form>
+                            <div id="staff-last-login" class="staff-only staff-last-login" hidden>
+                                <strong>Last Login</strong>
+                                <p id="staff-last-login-value"></p>
+                            </div>
+                            <div class="recovery-setup" id="recovery-setup">
+                                <p id="recovery-code-status" class="muted-text"></p>
+                                <button type="button" class="btn sm outline" id="generate-recovery-code">Generate Recovery Code</button>
+                            </div>
+                        </div>
+                        </section>
+
+                        <section class="tab-panel profile-tab-panel customer-only" id="addresses-panel" role="tabpanel" aria-labelledby="addresses-tab" data-panel="addresses">
+                    <div class="bk-card" id="address-card">
+                        <h3>Saved Delivery Addresses</h3>
+                        <div id="address-rows"></div>
+                        <form id="address-form" novalidate>
+                            <div data-alert></div>
+                            <input type="hidden" name="addressId" value="">
+                            <div class="form-row">
+                                <div class="field" data-field="label"><label>Address label</label><input type="text" name="label" maxlength="30" placeholder="Home or Office"><small class="field-error"></small></div>
+                                <div class="field" data-field="address"><label>Delivery address</label><input type="text" name="address" maxlength="200" autocomplete="street-address" placeholder="Street, postcode and city"><small class="field-error"></small></div>
+                            </div>
+                            <div class="form-actions"><button type="submit" class="btn sm">Add Address</button></div>
+                        </form>
+                    </div>
+                        </section>
+
+                        <section class="tab-panel profile-tab-panel customer-only" id="orders-panel" role="tabpanel" aria-labelledby="orders-tab" data-panel="orders">
+                    <div class="bk-card" id="orders-card">
+                        <h3>My Orders</h3>
+                        <div class="table-wrap">
+                            <table class="bk-table">
+                                <thead><tr><th>Order</th><th>Items</th><th>Total</th><th>Points</th><th></th></tr></thead>
+                                <tbody id="order-rows"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                        </section>
+
+                        <section class="tab-panel profile-tab-panel customer-only" id="billing-panel" role="tabpanel" aria-labelledby="billing-tab" data-panel="billing">
+                    <div class="bk-card" id="billing-card">
+                        <h3>Billing &amp; Payment History</h3>
+                        <div class="table-wrap">
+                            <table class="bk-table">
+                                <thead><tr><th>Invoice</th><th>Order</th><th>Method</th><th>Amount</th><th>Status</th><th>Receipt</th></tr></thead>
+                                <tbody id="billing-rows"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                        </section>
+
+                        <section class="tab-panel profile-tab-panel customer-only" id="payments-panel" role="tabpanel" aria-labelledby="payments-tab" data-panel="payments">
+                    <div class="bk-card" id="payment-method-card">
+                        <h3>Saved Payment Methods</h3>
+                        <p class="muted-text">Add a card or e-wallet here, or choose to save a card during checkout. In this demo, only a card's last four digits are retained.</p>
+                        <div id="payment-method-rows"></div>
+                        <form id="payment-method-form" novalidate>
+                            <div data-alert></div>
+                            <div class="form-row">
+                                <div class="field" data-field="label"><label>Card / wallet label</label><input type="text" name="label" maxlength="30" placeholder="My Visa"><small class="field-error"></small></div>
+                                <div class="field" data-field="type"><label>Payment type</label><select name="type"><option value="">Select...</option><option value="CARD">Card</option><option value="EWALLET">E-wallet</option></select><small class="field-error"></small></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="field" data-field="cardNumber"><label>Card number</label><input type="text" name="cardNumber" maxlength="19" inputmode="numeric" placeholder="For demo only"><small class="field-hint">Only the last four digits are stored.</small><small class="field-error"></small></div>
+                                <div class="field" data-field="account"><label>E-wallet account</label><input type="text" name="account" maxlength="80" placeholder="Username or mobile number"><small class="field-error"></small></div>
+                            </div>
+                            <input type="hidden" name="methodId" value="">
+                            <div class="form-actions"><button type="submit" class="btn sm">Save Payment Method</button></div>
+                        </form>
+                    </div>
+                        </section>
+
+                        <section class="tab-panel profile-tab-panel" id="account-panel" role="tabpanel" aria-labelledby="account-tab" data-panel="account">
+                    <div class="btn-row">
+                        <button type="button" class="btn outline" id="logout-btn">Log Out</button>
+                        <button type="button" class="btn danger" id="deactivate-btn">Deactivate Account</button>
+                        <button type="button" class="btn ghost" id="reset-demo">Reset demo data</button>
+                    </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <h2>♛ BURGER KINGDOM</h2>
+        <p>Where Taste Becomes Royalty.</p>
+        <p class="copyright">© 2026 Burger Kingdom. All Rights Reserved.</p>
+    </footer>
+
+    <script src="Script1.js"></script>
+    <script src="store.js"></script>
+    <script src="ui.js"></script>
+    <script src="api-client.js"></script>
+    <script src="account.js"></script>
+</body>
+</html>
