@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Kingdom | Feedback</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo">♛ BURGER KINGDOM</a>
+
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="Menu.html">Menu</a>
+            <a href="promotions.html">Offers</a>
+            <a href="rewards.html">Rewards</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="account.html" class="account-link">Login</a>
+            <a href="manage-promotions.html" class="staff-link" hidden>Staff Panel</a>
+            <a href="cart.html" class="cart-link" aria-label="View cart, 0 items">Cart (0)</a>
+
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">
+                <span class="theme-icon">☀</span>
+                <span class="theme-text">Light Mode</span>
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="bk-hero">
+            <p class="eyebrow">YOUR VOICE MATTERS</p>
+            <h1>Tell the Kingdom <span>What You Think.</span></h1>
+            <p>Rate your visit, praise the food or suggest an improvement. Our team reads every message, and good ideas earn bonus reward points.</p>
+        </section>
+        <section class="bk-page">
+            <div class="bk-container">
+                <div class="bk-split">
+                    <div>
+                        <div class="bk-card" id="fb-form-card">
+                            <h3 id="fb-form-title">Share Your Thoughts</h3>
+                            <form id="fb-form" novalidate>
+                                <div data-alert></div>
+                                <div class="form-row">
+                                    <div class="field" data-field="category"><label>Category</label><select name="category"></select><small class="field-error"></small></div>
+                                    <div class="field" data-field="orderId"><label>Related order (optional)</label><select name="orderId"></select><small class="field-error"></small></div>
+                                </div>
+                                <div class="field" data-field="rating"><label>Your rating</label><div class="star-input"><input type="radio" name="rating" id="st5" value="5"><label for="st5" title="5 stars">★</label><input type="radio" name="rating" id="st4" value="4"><label for="st4" title="4 stars">★</label><input type="radio" name="rating" id="st3" value="3"><label for="st3" title="3 stars">★</label><input type="radio" name="rating" id="st2" value="2"><label for="st2" title="2 stars">★</label><input type="radio" name="rating" id="st1" value="1"><label for="st1" title="1 star">★</label></div><small class="field-error"></small></div>
+                                <div class="field" data-field="subject"><label>Subject</label><input type="text" name="subject" maxlength="80" placeholder="Short summary (5-80 characters)"><small class="field-error"></small></div>
+                                <div class="field" data-field="message"><label>Your feedback</label><textarea name="message" rows="5" maxlength="650" placeholder="Tell us what happened or what we could improve (at least 20 characters)"></textarea><small class="field-hint counter" id="fb-counter">0 / 600</small><small class="field-error"></small></div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn" id="fb-submit">Submit Feedback</button>
+                                    <button type="button" class="btn ghost" id="fb-cancel" hidden>Cancel Edit</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="bk-card" id="fb-mine-card">
+                            <h3>My Feedback</h3>
+                            <p class="muted-text" id="fb-mine-summary"></p>
+                            <div id="fb-list"></div>
+                        </div>
+                    </div>
+
+                    <aside>
+                        <div class="bk-card">
+                            <h3>You Spoke, We Listened</h3>
+                            <p class="muted-text">Ideas our team has highlighted for future improvement.</p>
+                            <div id="fb-roadmap"></div>
+                        </div>
+                        <div class="bk-card">
+                            <h4>Earn bonus points</h4>
+                            <ul class="plain-list">
+                                <li>Feedback accepted by our team: <strong>+20 points once per review</strong></li>
+                                <li>Previously highlighted ideas remain in our improvement history.</li>
+                                <li>You can edit or delete feedback while it is pending review.</li>
+                            </ul>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <h2>♛ BURGER KINGDOM</h2>
+        <p>Where Taste Becomes Royalty.</p>
+        <p class="copyright">© 2026 Burger Kingdom. All Rights Reserved.</p>
+    </footer>
+
+    <script src="Script1.js"></script>
+    <script src="store.js"></script>
+    <script src="ui.js"></script>
+    <script src="feedback.js"></script>
+</body>
+</html>
