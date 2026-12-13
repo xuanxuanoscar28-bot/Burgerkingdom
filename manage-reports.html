@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Kingdom | Sales Report</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css?v=20261213-sales-chart-2">
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">♛ BURGER KINGDOM</a>
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="Menu.html">Menu</a>
+            <a href="promotions.html">Offers</a>
+            <a href="rewards.html">Rewards</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="account.html" class="account-link">Login</a>
+            <a href="manage-dashboard.html" class="staff-link" hidden>Staff Panel</a>
+            <a href="cart.html" class="cart-link" aria-label="View cart, 0 items">Cart (0)</a>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">
+                <span class="theme-icon">☀</span>
+                <span class="theme-text">Light Mode</span>
+            </button>
+        </nav>
+    </header>
+    <main id="sales-report-page">
+        <section class="bk-page">
+            <div class="bk-container">
+                <div class="manage-tabs" id="manage-tabs"></div>
+                <div class="page-head sales-report-head">
+                    <div>
+                        <p class="eyebrow">STAFF PANEL</p>
+                        <h1>Sales Report</h1>
+                        <p class="muted-text">Monitor sales performance, analyse product popularity and manage sales reports.</p>
+                    </div>
+                    <div class="sales-report-actions">
+                        <button type="button" class="btn" id="save-report">Save Report</button>
+                        <button type="button" class="btn outline" id="toggle-saved-reports" aria-expanded="false">Saved Reports</button>
+                    </div>
+                </div>
+
+                <section class="bk-card sales-report-filters" aria-label="Report date range">
+                    <div class="sales-period-tabs" id="sales-period-tabs" role="tablist" aria-label="Reporting period">
+                        <button type="button" class="active" role="tab" data-period="today">Today</button>
+                        <button type="button" role="tab" data-period="week">This Week</button>
+                        <button type="button" role="tab" data-period="month">This Month</button>
+                        <button type="button" role="tab" data-period="lastMonth">Last Month</button>
+                        <button type="button" role="tab" data-period="all">All Time</button>
+                        <button type="button" role="tab" data-period="custom">Custom Range</button>
+                    </div>
+                    <form id="report-range-form" class="sales-custom-range" hidden>
+                        <div class="field"><label for="report-start">From Date</label><input type="date" id="report-start" required></div>
+                        <div class="field"><label for="report-end">To Date</label><input type="date" id="report-end" required></div>
+                        <button type="submit" class="btn outline">Apply Date Range</button>
+                    </form>
+                    <p class="sales-report-error" id="report-range-error" role="alert" hidden></p>
+                </section>
+
+                <section class="sales-report-current" aria-live="polite">
+                    <h2 id="report-period-title">Today</h2>
+                    <div class="stat-grid" id="report-stats"></div>
+                    <section class="bk-card sales-performance-card">
+                        <div class="dashboard-panel-head">
+                            <div><h2>Sales Performance</h2><p class="muted-text" id="sales-chart-period">Sales revenue across the selected reporting period.</p></div>
+                        </div>
+                        <div id="sales-performance-chart" class="sales-performance-chart" aria-live="polite">Loading sales performance...</div>
+                    </section>
+                    <section class="bk-card">
+                        <div class="dashboard-panel-head">
+                            <div>
+                                <h2>Best-Selling Items</h2>
+                                <p class="muted-text">Product performance ranked by quantity sold within the selected reporting period.</p>
+                                <p class="muted-text" id="best-selling-period"></p>
+                            </div>
+                            <select id="best-selling-limit" class="sales-display-select" aria-label="Best-selling items display">
+                                <option value="5">Top 5</option><option value="10">Top 10</option><option value="all">All Items</option>
+                            </select>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="bk-table">
+                                <thead><tr><th>Rank</th><th>Product Name</th><th>Category</th><th>Quantity Sold</th><th>Sales Revenue</th><th>Quantity Share (%)</th></tr></thead>
+                                <tbody id="report-item-rows"><tr><td class="empty-cell" colspan="6">Loading best-selling items...</td></tr></tbody>
+                            </table>
+                        </div>
+                        <p class="sales-total-items" id="sales-total-items"></p>
+                    </section>
+                </section>
+
+                <section class="bk-card saved-reports-panel" id="saved-reports-panel" hidden>
+                    <div class="dashboard-panel-head">
+                        <div>
+                            <h2>Saved Reports</h2>
+                            <p class="muted-text">Saved figures are snapshots and do not change with new orders or menu updates.</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="bk-table">
+                            <thead><tr><th>Report</th><th>Date Range</th><th>Saved</th><th>Paid Sales</th><th>Paid Orders</th><th>Items Sold</th><th>Actions</th></tr></thead>
+                            <tbody id="saved-report-rows"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <h2>♛ BURGER KINGDOM</h2>
+        <p>Where Taste Becomes Royalty.</p>
+        <p class="copyright">© 2026 Burger Kingdom. All Rights Reserved.</p>
+    </footer>
+    <script src="Script1.js"></script>
+    <script src="store.js"></script>
+    <script src="ui.js"></script>
+    <script src="api-client.js"></script>
+    <script src="reports.js?v=20261213-sales-chart-2"></script>
+</body>
+</html>

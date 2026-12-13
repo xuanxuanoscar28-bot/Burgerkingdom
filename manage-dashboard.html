@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Kingdom | Staff Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+</head>
+
+<body>
+    <header>
+        <a href="index.html" class="logo">♛ BURGER KINGDOM</a>
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="Menu.html">Menu</a>
+            <a href="promotions.html">Offers</a>
+            <a href="rewards.html">Rewards</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="account.html" class="account-link">Login</a>
+            <a href="manage-dashboard.html" class="staff-link" hidden>Staff Panel</a>
+            <a href="cart.html" class="cart-link" aria-label="View cart, 0 items">Cart (0)</a>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">
+                <span class="theme-icon">☀</span>
+                <span class="theme-text">Light Mode</span>
+            </button>
+        </nav>
+    </header>
+
+    <main id="staff-dashboard">
+        <section class="bk-page staff-dashboard-page">
+            <div class="bk-container">
+                <div class="manage-tabs" id="manage-tabs"></div>
+                <div class="staff-dashboard-head">
+                    <div>
+                        <p class="eyebrow">STAFF PANEL</p>
+                        <h1>Staff Dashboard</h1>
+                        <p id="dashboard-welcome" class="muted-text"></p>
+                    </div>
+                    <time id="dashboard-date"></time>
+                </div>
+
+                <div class="dashboard-summary-grid" id="dashboard-summary">
+                    <article class="dashboard-summary-card"><span class="summary-icon" aria-hidden="true">RM</span><div><span>Paid Sales Today</span><strong id="summary-paid-sales" data-loading="true">Loading...</strong></div></article>
+                    <article class="dashboard-summary-card"><span class="summary-icon" aria-hidden="true">#</span><div><span>Orders Today</span><strong id="summary-orders-today" data-loading="true">Loading...</strong></div></article>
+                    <article class="dashboard-summary-card"><span class="summary-icon" aria-hidden="true">£</span><div><span>Awaiting Payment</span><strong id="summary-awaiting-payment" data-loading="true">Loading...</strong></div></article>
+                    <article class="dashboard-summary-card"><span class="summary-icon" aria-hidden="true">!</span><div><span>Feedback to Review</span><strong id="summary-feedback-review" data-loading="true">Loading...</strong></div></article>
+                    <article class="dashboard-summary-card"><span class="summary-icon" aria-hidden="true">%</span><div><span>Active Offers</span><strong id="summary-active-offers" data-loading="true">Loading...</strong></div></article>
+                    <article class="dashboard-summary-card"><span class="summary-icon" aria-hidden="true">✓</span><div><span>Pending Staff Tasks</span><strong id="summary-pending-tasks" data-loading="true">Loading...</strong></div></article>
+                </div>
+                <div id="dashboard-summary-error" class="dashboard-summary-error" hidden>
+                    <span>Unable to retrieve dashboard statistics.</span>
+                    <button type="button" class="btn sm outline" id="retry-dashboard-summary">Retry</button>
+                </div>
+
+                <section class="bk-card dashboard-panel staff-tasks-panel" id="staff-tasks">
+                    <div class="dashboard-panel-head">
+                        <div>
+                            <h2>Staff Tasks &amp; Reminders</h2>
+                            <p class="muted-text">Create and manage daily restaurant operations</p>
+                        </div>
+                        <button type="button" class="btn" id="add-staff-task">Add Task</button>
+                    </div>
+                    <div class="staff-task-toolbar">
+                        <input type="search" id="task-search" placeholder="Search task title or ID..." aria-label="Search staff tasks">
+                        <button type="button" class="btn sm outline" id="task-filter-button" aria-haspopup="true" aria-expanded="false">Filters</button>
+                        <button type="button" class="btn sm outline" id="task-sort-button" aria-haspopup="true" aria-expanded="false">Sort: Due Date: Earliest</button>
+                        <button type="button" class="btn sm ghost" id="reset-task-filters" hidden>Reset Filters</button>
+                    </div>
+                    <div class="staff-task-filter-popover" id="task-filter-popover" hidden>
+                        <div class="field"><label for="task-category-filter">Category</label><select id="task-category-filter">
+                            <option value="">All categories</option><option value="General Operations">General Operations</option>
+                            <option value="Customer Feedback">Customer Feedback</option><option value="Billing & Payment">Billing & Payment</option>
+                            <option value="Promotions & Offers">Promotions & Offers</option><option value="Sales Reports">Sales Reports</option>
+                            <option value="Inventory">Inventory</option><option value="Others">Others</option>
+                        </select></div>
+                        <div class="field"><label for="task-priority-filter">Priority</label><select id="task-priority-filter">
+                            <option value="">All priorities</option><option value="Low">Low</option><option value="Medium">Medium</option><option value="High">High</option>
+                        </select></div>
+                        <div class="staff-task-popover-actions"><button type="button" class="btn sm outline" id="apply-task-filters">Apply Filters</button></div>
+                    </div>
+                    <div class="staff-task-sort-popover" id="task-sort-popover" hidden>
+                        <button type="button" data-sort="dueEarliest">Due Date: Earliest First <span>✓</span></button>
+                        <button type="button" data-sort="dueLatest">Due Date: Latest First</button>
+                        <button type="button" data-sort="newest">Newest First</button>
+                        <button type="button" data-sort="oldest">Oldest First</button>
+                        <button type="button" data-sort="priorityHigh">Priority: High to Low</button>
+                        <button type="button" data-sort="priorityLow">Priority: Low to High</button>
+                    </div>
+                    <input type="hidden" id="task-sort" value="dueEarliest">
+                    <input type="hidden" id="task-status-filter" value="">
+                    <div class="staff-task-status-tabs" id="staff-task-status-tabs" role="tablist" aria-label="Task status">
+                        <button type="button" role="tab" data-status="" class="active">All Tasks (0)</button>
+                        <button type="button" role="tab" data-status="Pending">Pending (0)</button>
+                        <button type="button" role="tab" data-status="In Progress">In Progress (0)</button>
+                        <button type="button" role="tab" data-status="Completed">Completed (0)</button>
+                    </div>
+                    <p class="staff-task-count" id="staff-task-count">Loading tasks...</p>
+                    <div class="table-wrap">
+                        <table class="bk-table staff-task-table">
+                            <thead>
+                                <tr>
+                                    <th>Task ID</th>
+                                    <th>Task Title</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                    <th>Created By</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staff-task-list"></tbody>
+                        </table>
+                    </div>
+                    <div class="staff-task-pagination" id="staff-task-pagination"></div>
+                </section>
+
+                <div class="dashboard-layout">
+                    <section class="bk-card dashboard-panel">
+                        <div class="dashboard-panel-head">
+                            <div>
+                                <h2>Recent Orders</h2>
+                                <p class="muted-text">Latest order activity</p>
+                            </div>
+                            <a class="btn sm outline" href="manage-billing.html">View Billing</a>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="bk-table dashboard-orders-table">
+                                <thead>
+                                    <tr><th>Order</th><th>Customer</th><th>Placed</th><th>Total</th><th>Payment</th></tr>
+                                </thead>
+                                <tbody id="dashboard-orders"></tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <aside class="dashboard-side">
+                        <section class="bk-card dashboard-panel">
+                            <div class="dashboard-panel-head">
+                                <div>
+                                    <h2>Needs Attention</h2>
+                                    <p class="muted-text">Items that may need staff follow-up</p>
+                                </div>
+                            </div>
+                            <div id="dashboard-attention"></div>
+                        </section>
+
+                        <section class="bk-card dashboard-panel">
+                            <div class="dashboard-panel-head">
+                                <div>
+                                    <h2>Quick Access</h2>
+                                    <p class="muted-text">Jump to a staff tool</p>
+                                </div>
+                            </div>
+                            <div class="dashboard-quick-links">
+                                <a href="manage-reports.html"><span>Sales Reports</span><span aria-hidden="true">→</span></a>
+                                <a href="manage-promotions.html"><span>Promotions &amp; Offers</span><span aria-hidden="true">→</span></a>
+                                <a href="manage-feedback.html"><span>Feedback</span><span aria-hidden="true">→</span></a>
+                                <a href="manage-rewards.html"><span>Rewards &amp; Points</span><span aria-hidden="true">→</span></a>
+                                <a href="manage-billing.html"><span>Billing</span><span aria-hidden="true">→</span></a>
+                            </div>
+                        </section>
+                    </aside>
+                </div>
+
+                <section class="bk-card dashboard-panel dashboard-offers">
+                    <div class="dashboard-panel-head">
+                        <div>
+                            <h2>Offers Snapshot</h2>
+                            <p class="muted-text">Active and scheduled promotions</p>
+                        </div>
+                        <a class="btn sm outline" href="manage-promotions.html">Manage Offers</a>
+                    </div>
+                    <div id="dashboard-promotions" class="dashboard-promo-list"></div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <h2>♛ BURGER KINGDOM</h2>
+        <p>Where Taste Becomes Royalty.</p>
+        <p class="copyright">© 2026 Burger Kingdom. All Rights Reserved.</p>
+    </footer>
+
+    <script src="Script1.js"></script>
+    <script src="store.js"></script>
+    <script src="ui.js"></script>
+    <script src="api-client.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

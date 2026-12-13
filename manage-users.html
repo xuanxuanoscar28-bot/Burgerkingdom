@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burger Kingdom | User Management</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="modules.css">
+<style>
+.user-management-grid{display:grid;grid-template-columns:1fr;gap:22px}.user-management-tools{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.user-management-tools input,.user-management-tools select{min-width:190px;flex:1}.account-status{font-weight:700}.account-status.blocked{color:#c85b50}.account-status.active{color:#3d9a70}.user-action{white-space:nowrap}.role-note{padding:14px 16px;border:1px solid rgba(190,155,76,.35);border-radius:12px;margin:16px 0;background:rgba(190,155,76,.07)}
+</style>
+</head><body>
+<header><a href="index.html" class="logo">♛ BURGER KINGDOM</a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="Menu.html">Menu</a><a href="account.html" class="account-link">Login</a><a href="manage-dashboard.html" class="staff-link" hidden>Staff Panel</a><a href="cart.html" class="cart-link">Cart (0)</a><button id="theme-toggle" class="theme-toggle" type="button"><span class="theme-icon">☀</span><span class="theme-text">Light Mode</span></button></nav></header>
+<main id="user-management-page"><section class="bk-page"><div class="bk-container"><div class="manage-tabs" id="manage-tabs"></div><div class="page-head"><div><p class="eyebrow">ACCOUNT CONTROL</p><h1>User Management</h1><p class="muted-text">Review customer and staff accounts and manage account access.</p></div></div>
+<div class="role-note" id="permission-note"></div><section class="bk-card user-management-grid"><div><h2>Accounts</h2><p class="muted-text" id="account-count">Loading accounts...</p><div class="user-management-tools"><input type="search" id="account-search" placeholder="Search name or email..."><select id="role-filter" aria-label="Filter by role"><option value="">All permitted roles</option><option value="customer">Customers</option><option value="staff">Staff</option></select><select id="status-filter" aria-label="Filter by status"><option value="">All statuses</option><option value="active">Active</option><option value="blocked">Blocked</option></select></div>
+<div class="table-wrap"><table class="bk-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="accounts-table"></tbody></table></div></div></section></div></section></main>
+<footer><h2>♛ BURGER KINGDOM</h2><p>Where Taste Becomes Royalty.</p><p class="copyright">© 2026 Burger Kingdom. All Rights Reserved.</p></footer>
+<script src="Script1.js"></script><script src="store.js"></script><script src="ui.js"></script><script src="manage-users.js"></script>
+</body></html>

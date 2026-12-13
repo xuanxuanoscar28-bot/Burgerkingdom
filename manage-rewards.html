@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Kingdom | Manage Rewards</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo">♛ BURGER KINGDOM</a>
+
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="Menu.html">Menu</a>
+            <a href="promotions.html">Offers</a>
+            <a href="rewards.html">Rewards</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="account.html" class="account-link">Login</a>
+            <a href="manage-promotions.html" class="staff-link" hidden>Staff Panel</a>
+            <a href="cart.html" class="cart-link" aria-label="View cart, 0 items">Cart (0)</a>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">
+                <span class="theme-icon">☀</span>
+                <span class="theme-text">Light Mode</span>
+            </button>
+        </nav>
+    </header>
+
+    <main id="rw-manage">
+        <section class="bk-page">
+            <div class="bk-container">
+                <div class="manage-tabs" id="manage-tabs"></div>
+
+                <div id="rwm-tabs">
+                    <div class="tabs" role="tablist">
+                        <button type="button" class="tab" data-tab="catalog">Reward Catalogue</button>
+                        <button type="button" class="tab" data-tab="redemptions">Vouchers</button>
+                        <button type="button" class="tab" data-tab="customers">Customers &amp; Points</button>
+                    </div>
+
+                    <div class="tab-panel" data-panel="catalog">
+                        <div class="page-head"><h2>Reward Catalogue</h2><button type="button" class="btn" id="rw-new">＋ New Reward</button></div>
+                        <div class="stat-grid" id="rw-stats"></div>
+
+                        <div class="bk-card" id="rw-form-panel" hidden>
+                            <h3 id="rw-form-title">Create New Reward</h3>
+                            <form id="rw-form" novalidate>
+                                <div data-alert></div>
+                                <div class="form-row">
+                                    <div class="field" data-field="name"><label>Reward name</label><input type="text" name="name" maxlength="50" placeholder="e.g. Free Chocolate Milkshake"><small class="field-error"></small></div>
+                                    <div class="field" data-field="category"><label>Category</label><select name="category"><option value="FOOD">Food</option><option value="DRINK">Drink</option><option value="MERCH">Merchandise</option></select><small class="field-error"></small></div>
+                                </div>
+                                <div class="field" data-field="description"><label>Description</label><textarea name="description" rows="2" maxlength="150" placeholder="10-150 characters"></textarea><small class="field-error"></small></div>
+                                <div class="field image-upload-field">
+                                    <label for="rw-image">Reward photo (optional)</label>
+                                    <input id="rw-image" type="file" accept="image/jpeg,image/png,image/webp">
+                                    <small class="field-hint">Choose a JPG, PNG or WebP image up to 1 MB. It will appear in the customer Rewards catalogue.</small>
+                                    <div class="bk-image-preview" id="rw-image-preview" hidden><img alt="Reward preview"><button type="button" class="btn ghost sm" id="rw-image-remove">Remove photo</button></div>
+                                </div>
+                                <div class="form-row three">
+                                    <div class="field" data-field="pointsCost"><label>Points cost (10-5000)</label><input type="text" name="pointsCost" inputmode="numeric" maxlength="4"><small class="field-error"></small></div>
+                                    <div class="field" data-field="stock"><label>Stock (0-9999)</label><input type="text" name="stock" inputmode="numeric" maxlength="4"><small class="field-error"></small></div>
+                                    <div class="field" data-field="minTier"><label>Minimum tier</label><select name="minTier"></select><small class="field-error"></small></div>
+                                </div>
+                                <div class="form-row three">
+                                    <div class="field" data-field="emoji"><label>Emoji (optional)</label><input type="text" name="emoji" maxlength="4" placeholder="🎁"><small class="field-error"></small></div>
+                                    <div class="field menu-link-field" data-field="menuItemId"><label>Linked menu item</label><select name="menuItemId"></select><small class="field-hint">Free item added to the order when the voucher is used.</small><small class="field-error"></small></div>
+                                    <div class="field" data-field="status"><label>Status</label><select name="status"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive (hidden)</option></select><small class="field-error"></small></div>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn" id="rw-save">Create Reward</button>
+                                    <button type="button" class="btn ghost" id="rw-cancel">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="bk-table">
+                                <thead><tr><th>ID</th><th>Reward</th><th>Type</th><th>Points</th><th>Stock</th><th>Tier</th><th>Issued</th><th>Status</th><th>Actions</th></tr></thead>
+                                <tbody id="rw-rows"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-panel" data-panel="redemptions" hidden>
+                        <div class="bk-card">
+                            <h3>Verify a voucher at the counter</h3>
+                            <form id="verify-form" class="inline-form" novalidate>
+                                <div class="field" data-field="code"><label>Voucher code</label><input type="text" name="code" maxlength="10" placeholder="RWD-ABC123" style="text-transform:uppercase"><small class="field-error"></small></div>
+                                <button type="submit" class="btn">Check Code</button>
+                            </form>
+                            <div id="verify-result"></div>
+                        </div>
+                        <div class="filter-bar">
+                            <input type="search" id="rd-search" placeholder="Search code, customer or reward..." aria-label="Search vouchers">
+                            <select id="rd-status" aria-label="Filter by status"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="USED">Used</option><option value="CANCELLED">Cancelled</option><option value="EXPIRED">Expired</option></select>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="bk-table">
+                                <thead><tr><th>Code</th><th>Customer</th><th>Reward</th><th>Points</th><th>Redeemed</th><th>Status</th><th>Actions</th></tr></thead>
+                                <tbody id="rd-rows"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-panel" data-panel="customers" hidden>
+                        <div class="table-wrap">
+                            <table class="bk-table">
+                                <thead><tr><th>Customer</th><th>Tier</th><th>Lifetime points</th><th>Balance</th><th>Active vouchers</th></tr></thead>
+                                <tbody id="cu-rows"></tbody>
+                            </table>
+                        </div>
+                        <div class="bk-card" id="adjust-card">
+                            <h3>Adjust Points (administrator)</h3>
+                            <form id="adjust-form" novalidate>
+                                <div data-alert></div>
+                                <div class="form-row three">
+                                    <div class="field" data-field="userId"><label>Customer</label><select name="userId"></select><small class="field-error"></small></div>
+                                    <div class="field" data-field="amount"><label>Points (+ add / - deduct)</label><input type="text" name="amount" inputmode="numeric" maxlength="6" placeholder="e.g. 100 or -50"><small class="field-error"></small></div>
+                                    <div class="field" data-field="reason"><label>Reason (audit trail)</label><input type="text" name="reason" maxlength="120" placeholder="e.g. Compensation for late order"><small class="field-error"></small></div>
+                                </div>
+                                <div class="form-actions"><button type="submit" class="btn">Apply Adjustment</button></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <h2>♛ BURGER KINGDOM</h2>
+        <p>Where Taste Becomes Royalty.</p>
+        <p class="copyright">© 2026 Burger Kingdom. All Rights Reserved.</p>
+    </footer>
+
+    <script src="Script1.js"></script>
+    <script src="store.js"></script>
+    <script src="ui.js"></script>
+    <script src="rewards.js"></script>
+</body>
+</html>

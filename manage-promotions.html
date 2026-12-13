@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Kingdom | Manage Promotions</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo">♛ BURGER KINGDOM</a>
+
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="Menu.html">Menu</a>
+            <a href="promotions.html">Offers</a>
+            <a href="rewards.html">Rewards</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="account.html" class="account-link">Login</a>
+            <a href="manage-promotions.html" class="staff-link" hidden>Staff Panel</a>
+            <a href="cart.html" class="cart-link" aria-label="View cart, 0 items">Cart (0)</a>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">
+                <span class="theme-icon">☀</span>
+                <span class="theme-text">Light Mode</span>
+            </button>
+        </nav>
+    </header>
+
+    <main id="promo-manage">
+        <section class="bk-page promo-manage-page">
+            <div class="bk-container">
+                <div class="manage-tabs" id="manage-tabs"></div>
+
+                <div class="promo-page-head">
+                    <h1>Promotions &amp; Offers</h1>
+                    <button type="button" class="btn" id="promo-new">+ New Promotion</button>
+                </div>
+
+                <div class="promo-stats" id="promo-stats"></div>
+
+                <div class="bk-card" id="promo-form-panel" hidden>
+                    <div class="promo-form-head">
+                        <h2 id="promo-form-title">New Promotion</h2>
+                        <button type="button" class="btn ghost sm" id="promo-cancel">Close</button>
+                    </div>
+                    <form id="promo-form" novalidate>
+                        <div data-alert></div>
+                        <div class="form-row">
+                            <div class="field" data-field="name"><label for="promo-name">Promotion name</label><input id="promo-name" type="text" name="name" maxlength="60" placeholder="e.g. Royal Meal Set"><small class="field-error"></small></div>
+                            <div class="field" data-field="type"><label for="promo-type">Promotion type</label><select id="promo-type" name="type"><option value="ITEM">Item Deal</option><option value="COMBO">Combo Set</option></select><small class="field-error"></small></div>
+                        </div>
+                        <div class="field" data-field="description"><label for="promo-description">Description for customers (optional)</label><textarea id="promo-description" name="description" rows="2" maxlength="200" placeholder="Describe this offer"></textarea><small class="field-error"></small></div>
+                        <div class="field image-upload-field">
+                            <label for="promo-image">Promotion photo (optional)</label>
+                            <input id="promo-image" type="file" accept="image/jpeg,image/png,image/webp">
+                            <small class="field-hint">Choose a JPG, PNG or WebP image up to 1 MB. The photo will appear on the customer Offers page.</small>
+                            <div class="bk-image-preview" id="promo-image-preview" hidden><img alt="Promotion preview"><button type="button" class="btn ghost sm" id="promo-image-remove">Remove photo</button></div>
+                        </div>
+
+                        <div class="type-item">
+                            <div class="form-row three">
+                                <div class="field" data-field="itemId"><label for="promo-item">Menu item</label><select id="promo-item" name="itemId"></select><small class="field-error"></small></div>
+                                <div class="field"><label>Original price</label><output id="item-original-price" class="promo-price-output">Select an item</output></div>
+                                <div class="field" data-field="itemOfferPrice"><label for="promo-offer-price">Offer price (RM)</label><input id="promo-offer-price" type="text" name="itemOfferPrice" inputmode="decimal" maxlength="7" placeholder="e.g. 6.90"><small class="field-error"></small></div>
+                            </div>
+                        </div>
+
+                        <div class="type-combo" hidden>
+                            <div class="field" data-field="components"><label>Items in the set (choose quantities)</label><div id="combo-rows"></div><button type="button" class="btn sm outline" id="add-combo-row">+ Add item</button><small class="field-error"></small></div>
+                            <div class="form-row">
+                                <div class="field"><label>Original price</label><output id="combo-original-price" class="promo-price-output">Choose items and quantities</output></div>
+                                <div class="field" data-field="comboOfferPrice"><label for="combo-offer-price">Offer price (RM)</label><input id="combo-offer-price" type="text" name="comboOfferPrice" inputmode="decimal" maxlength="7" placeholder="e.g. 22.90"><small class="field-error"></small></div>
+                            </div>
+                        </div>
+
+                        <div class="form-row three">
+                            <div class="field" data-field="startDate"><label for="promo-start">Start date</label><input id="promo-start" type="date" name="startDate"><small class="field-error"></small></div>
+                            <div class="field" data-field="endDate"><label for="promo-end">End date</label><input id="promo-end" type="date" name="endDate"><small class="field-error"></small></div>
+                            <div class="field" data-field="code"><label for="promo-code">Coupon code (optional)</label><input id="promo-code" type="text" name="code" maxlength="12" placeholder="e.g. SHAKE69" style="text-transform:uppercase"><small class="field-error"></small></div>
+                        </div>
+                        <div class="form-row three">
+                            <div class="field" data-field="usageLimit"><label for="promo-limit">Redemption limit (optional)</label><input id="promo-limit" type="text" name="usageLimit" inputmode="numeric" maxlength="6" placeholder="Leave blank for no limit"><small class="field-error"></small></div>
+                            <div class="field check-field"><label class="check"><input type="checkbox" name="isNew"> Mark as <strong>NEW menu</strong> launch</label></div>
+                            <div></div>
+                        </div>
+
+                        <div id="promo-preview" class="preview"></div>
+
+                        <div class="form-actions" id="promo-form-actions"></div>
+                    </form>
+                </div>
+
+                <div class="filter-bar">
+                    <input type="search" id="promo-search" placeholder="Search name, ID or code..." aria-label="Search promotions">
+                    <select id="promo-filter-status" aria-label="Filter by status">
+                        <option value="">All statuses</option><option value="DRAFT">Draft</option><option value="ACTIVE">Active</option>
+                        <option value="SCHEDULED">Scheduled</option><option value="EXPIRED">Expired</option>
+                        <option value="INACTIVE">Inactive</option><option value="LIMIT_REACHED">Fully redeemed</option><option value="ARCHIVED">Archived</option>
+                    </select>
+                    <select id="promo-filter-type" aria-label="Filter by type">
+                        <option value="">All types</option><option value="ITEM">Item Deal</option><option value="COMBO">Combo Set</option>
+                    </select>
+                    <button type="button" class="btn ghost sm" id="promo-clear-filters">Clear filters</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="bk-table">
+                        <thead><tr><th>Promotion</th><th>Type</th><th>Offer price</th><th>Validity</th><th>Status</th><th>Redemptions</th><th>Actions</th></tr></thead>
+                        <tbody id="promo-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <dialog id="promo-details" class="promo-details">
+            <div class="promo-detail-head">
+                <div><p class="eyebrow">PROMOTION DETAILS</p><h2 id="promo-detail-title"></h2></div>
+                <button type="button" class="btn ghost sm" data-detail-close>Close</button>
+            </div>
+            <div id="promo-detail-body"></div>
+        </dialog>
+    </main>
+
+    <footer>
+        <h2>♛ BURGER KINGDOM</h2>
+        <p>Where Taste Becomes Royalty.</p>
+        <p class="copyright">© 2026 Burger Kingdom. All Rights Reserved.</p>
+    </footer>
+
+    <script src="Script1.js"></script>
+    <script src="store.js"></script>
+    <script src="ui.js"></script>
+    <script src="promotions.js"></script>
+</body>
+</html>

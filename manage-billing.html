@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Kingdom | Billing</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">♛ BURGER KINGDOM</a>
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a><a href="Menu.html">Menu</a>
+            <a href="promotions.html">Offers</a><a href="rewards.html">Rewards</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="account.html" class="account-link">Login</a>
+            <a href="manage-promotions.html" class="staff-link" hidden>Staff Panel</a>
+            <a href="cart.html" class="cart-link" aria-label="View cart, 0 items">Cart (0)</a>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle colour theme"><span class="theme-icon">☀</span><span class="theme-text">Light Mode</span></button>
+        </nav>
+    </header>
+    <main id="billing-manage">
+        <section class="bk-page">
+            <div class="bk-container">
+                <div class="manage-tabs" id="manage-tabs"></div>
+                <div class="filter-bar">
+                    <input type="search" id="billing-search" placeholder="Search invoice, order or customer..." aria-label="Search billing">
+                    <select id="billing-status" aria-label="Filter payment status">
+                        <option value="">All statuses</option><option value="PENDING">Pending</option><option value="PAID">Paid</option>
+                        <option value="REFUNDED">Refunded</option><option value="VOID">Void</option>
+                    </select>
+                </div>
+                <div class="stat-grid" id="billing-stats"></div>
+                <div class="table-wrap">
+                    <table class="bk-table">
+                        <thead><tr><th>Invoice</th><th>Order</th><th>Customer</th><th>Method</th><th>Amount</th><th>Status</th><th>Receipt</th><th>Actions</th></tr></thead>
+                        <tbody id="billing-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer><h2>♛ BURGER KINGDOM</h2><p>Where Taste Becomes Royalty.</p><p class="copyright">© 2026 Burger Kingdom. All Rights Reserved.</p></footer>
+    <script src="Script1.js"></script>
+    <script src="store.js"></script>
+    <script src="ui.js"></script>
+    <script src="api-client.js"></script>
+    <script src="billing.js"></script>
+</body>
+</html>

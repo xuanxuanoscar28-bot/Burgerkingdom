@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Kingdom | Manage Feedback</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo">♛ BURGER KINGDOM</a>
+
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="Menu.html">Menu</a>
+            <a href="promotions.html">Offers</a>
+            <a href="rewards.html">Rewards</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="account.html" class="account-link">Login</a>
+            <a href="manage-promotions.html" class="staff-link" hidden>Staff Panel</a>
+            <a href="cart.html" class="cart-link" aria-label="View cart, 0 items">Cart (0)</a>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">
+                <span class="theme-icon">☀</span>
+                <span class="theme-text">Light Mode</span>
+            </button>
+        </nav>
+    </header>
+
+    <main id="fb-manage">
+        <section class="bk-page">
+            <div class="bk-container">
+                <div class="manage-tabs" id="manage-tabs"></div>
+                <div class="stat-grid" id="fb-stats"></div>
+
+                <div class="bk-grid two">
+                    <div class="bk-card"><h4>Rating distribution</h4><div class="bars" id="fb-dist"></div></div>
+                    <div class="bk-card"><h4>Feedback by category</h4><div class="bars" id="fb-cats"></div></div>
+                </div>
+
+                <div class="bk-split wide-left">
+                    <div>
+                        <div class="page-head"><h2>Feedback Inbox</h2><span class="muted-text" id="fb-count"></span></div>
+                        <div class="filter-bar">
+                            <input type="search" id="f-search" placeholder="Search subject, message or customer..." aria-label="Search feedback">
+                            <select id="f-status" aria-label="Filter by status">
+                                <option value="">All statuses</option><option value="PENDING">Pending review</option><option value="ACCEPTED">Accepted</option>
+                                <option value="HIGHLIGHTED">Highlighted</option><option value="REJECTED">Rejected</option>
+                            </select>
+                            <select id="f-category" aria-label="Filter by category"></select>
+                            <select id="f-rating" aria-label="Filter by rating">
+                                <option value="">Any rating</option><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option>
+                            </select>
+                            <select id="f-sort" aria-label="Sort feedback">
+                                <option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="lowest">Lowest rating</option>
+                            </select>
+                            <button type="button" class="btn sm ghost" id="f-reset">Reset</button>
+                        </div>
+                        <div id="fb-inbox"></div>
+                    </div>
+                    <aside>
+                        <div class="bk-card">
+                            <h3>Historical Improvement Roadmap</h3>
+                            <p class="muted-text">Previously highlighted feedback remains here for reference.</p>
+                            <div id="fb-road-manage"></div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <h2>♛ BURGER KINGDOM</h2>
+        <p>Where Taste Becomes Royalty.</p>
+        <p class="copyright">© 2026 Burger Kingdom. All Rights Reserved.</p>
+    </footer>
+
+    <script src="Script1.js"></script>
+    <script src="store.js"></script>
+    <script src="ui.js"></script>
+    <script src="feedback.js"></script>
+</body>
+</html>
