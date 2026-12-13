@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Kingdom | Your Cart</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo">♛ BURGER KINGDOM</a>
+
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="Menu.html">Menu</a>
+            <a href="promotions.html">Offers</a>
+            <a href="rewards.html">Rewards</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="account.html" class="account-link">Login</a>
+            <a href="manage-promotions.html" class="staff-link" hidden>Staff Panel</a>
+            <a href="cart.html" class="cart-link" aria-label="View cart, 0 items">Cart (0)</a>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">
+                <span class="theme-icon">☀</span>
+                <span class="theme-text">Light Mode</span>
+            </button>
+        </nav>
+    </header>
+
+    <main id="cart-page">
+        <section class="bk-hero">
+            <p class="eyebrow">YOUR SELECTION</p>
+            <h1>Review &amp; <span>Checkout</span></h1>
+            <p>Offers are applied automatically. Add a promo code or reward voucher, then place your order to earn points.</p>
+        </section>
+        <section class="bk-page">
+            <div class="bk-container">
+                <div id="order-done" hidden></div>
+
+                <div class="bk-card center" id="cart-empty" hidden>
+                    <h2>Your cart is empty</h2>
+                    <p>Browse our collection or grab one of today's royal offers.</p>
+                    <div class="btn-row"><a class="btn" href="Menu.html">Our Collection</a><a class="btn outline" href="promotions.html">See Offers</a></div>
+                </div>
+
+                <div class="bk-split" id="cart-content" hidden>
+                    <div>
+                        <div class="bk-card"><h3>Your Selection</h3><div id="cart-lines"></div></div>
+                        <div id="cart-suggest"></div>
+
+                        <div class="bk-card">
+                            <h3>Promo Code</h3>
+                            <form id="code-form" class="inline-form" novalidate>
+                                <div class="field" data-field="code"><label>Have a code?</label><input type="text" name="code" maxlength="12" placeholder="e.g. SHAKE69" style="text-transform:uppercase" autocomplete="off"><small class="field-error"></small></div>
+                                <button type="submit" class="btn">Apply</button>
+                            </form>
+                            <div id="code-list"></div>
+                        </div>
+
+                        <div class="bk-card"><h3>Reward Vouchers</h3><div id="voucher-box"></div></div>
+                    </div>
+
+                    <aside>
+                        <div class="bk-card"><h3>Order Summary</h3><div id="cart-summary"></div></div>
+
+                        <div class="bk-card">
+                            <h3>Checkout</h3>
+                            <div id="checkout-guest" hidden>
+                                <p class="muted-text">Log in or register to place your order and earn royal points. Your cart will be kept.</p>
+                                <a class="btn full" href="account.html?next=cart.html">Login / Register</a>
+                            </div>
+                            <div id="checkout-staff" hidden>
+                                <p class="muted-text">Staff and administrator accounts cannot place customer orders. Please log in with a customer account.</p>
+                            </div>
+                            <form id="checkout-form" novalidate hidden>
+                                <div data-alert></div>
+                                <div class="field" data-field="orderType"><label>Order type</label><div class="radio-row"><label class="check"><input type="radio" name="orderType" value="TAKEAWAY" checked> Takeaway</label><label class="check"><input type="radio" name="orderType" value="DINE_IN"> Dine-in</label><label class="check"><input type="radio" name="orderType" value="DELIVERY"> Delivery</label></div><small class="field-error"></small></div>
+                                <div class="field table-field" data-field="table"><label>Table number (1-30)</label><input type="text" name="table" inputmode="numeric" maxlength="2"><small class="field-error"></small></div>
+                                <div id="delivery-address-section" hidden>
+                                    <div class="field" data-field="deliveryAddressId"><label for="checkout-delivery-address">Delivery address</label><select id="checkout-delivery-address" name="deliveryAddressId"><option value="">Select a saved address...</option></select><small class="field-error"></small></div>
+                                    <button type="button" class="btn sm outline" id="show-add-delivery-address" hidden>Add a delivery address</button>
+                                    <div id="checkout-add-address" hidden>
+                                        <p class="muted-text">Save a delivery address to your customer profile before placing this order.</p>
+                                        <div class="form-row">
+                                            <div class="field" data-field="label"><label>Address label</label><input type="text" name="label" maxlength="30" placeholder="Home or Office"><small class="field-error"></small></div>
+                                            <div class="field" data-field="address"><label>Delivery address</label><input type="text" name="address" maxlength="200" autocomplete="street-address" placeholder="Street, postcode and city"><small class="field-error"></small></div>
+                                        </div>
+                                        <div class="form-actions">
+                                            <button type="button" class="btn sm" id="checkout-save-address">Add Address</button>
+                                            <button type="button" class="btn sm outline" id="checkout-cancel-address" hidden>Cancel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="field" data-field="phone"><label>Contact number</label><input type="text" name="phone" inputmode="tel" maxlength="16" placeholder="012-3456789"><small class="field-error"></small></div>
+                                <div class="field" data-field="payment">
+                                    <label>Payment method</label>
+                                    <div id="payment-method-options" class="payment-method-options">
+                                        <label class="payment-method-option"><input type="radio" name="paymentType" value="CARD" checked><span>Credit / Debit Card</span></label>
+                                        <label class="payment-method-option"><input type="radio" name="paymentType" value="EWALLET"><span>E-Wallet</span></label>
+                                    </div>
+                                    <small id="no-saved-ewallets" class="field-hint" hidden>No saved e-wallets. <a href="account.html">Add one in your profile</a>.</small>
+                                    <small class="field-error"></small>
+                                </div>
+                                <div id="card-payment-panel">
+                                    <div id="saved-card-field" class="field" data-field="cardMethod">
+                                        <label>Choose a card</label>
+                                        <div id="saved-card-options" class="saved-payment-options" role="radiogroup" aria-label="Choose a credit or debit card"></div>
+                                    </div>
+                                    <div id="new-card-fields" class="card-payment-details" hidden>
+                                        <h4>Card</h4>
+                                        <p class="muted-text">Demo checkout only. No payment provider is connected.</p>
+                                        <div class="field" data-field="cardName"><label>Name on card</label><input type="text" name="cardName" maxlength="80" autocomplete="cc-name"><small class="field-error"></small></div>
+                                        <div class="field" data-field="cardNumber"><label>Card number</label><input type="text" name="cardNumber" inputmode="numeric" maxlength="23" autocomplete="cc-number" placeholder="Card number"><small class="field-error"></small></div>
+                                        <div class="form-row">
+                                            <div class="field" data-field="cardExpiry"><label>Expiry date</label><input type="text" name="cardExpiry" inputmode="numeric" maxlength="5" autocomplete="cc-exp" placeholder="MM/YY"><small class="field-hint">Format is MM/YY</small><small class="field-error"></small></div>
+                                            <div class="field" data-field="cardCvv"><label>Security code (CVV)</label><input type="password" name="cardCvv" inputmode="numeric" maxlength="4" autocomplete="cc-csc" placeholder="3 or 4 digits"><small class="field-hint">3 or 4 digit code on your card</small><small class="field-error"></small></div>
+                                        </div>
+                                        <div class="checkout-save-card">
+                                            <label class="check"><input type="checkbox" name="saveCard">Save payment details to my profile for future checkouts</label>
+                                            <small class="field-hint">Only the last four digits are retained in this demo. Your security code is never saved.</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="ewallet-payment-panel" hidden>
+                                    <div class="field">
+                                        <label>Choose an e-wallet</label>
+                                        <div id="saved-ewallet-options" class="saved-payment-options" role="radiogroup" aria-label="Choose an e-wallet"></div>
+                                    </div>
+                                </div>
+                                <div class="field" data-field="notes"><label>Notes (optional)</label><textarea name="notes" rows="2" maxlength="160" placeholder="e.g. No onions please"></textarea><small class="field-error"></small></div>
+                                <button type="submit" class="btn full">Place Order</button>
+                            </form>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <h2>♛ BURGER KINGDOM</h2>
+        <p>Where Taste Becomes Royalty.</p>
+        <p class="copyright">© 2026 Burger Kingdom. All Rights Reserved.</p>
+    </footer>
+
+    <script src="Script1.js"></script>
+    <script src="store.js"></script>
+    <script src="ui.js"></script>
+    <script src="api-client.js"></script>
+    <script src="cart.js"></script>
+</body>
+</html>
