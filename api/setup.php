@@ -8,7 +8,6 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/config.php';
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $config = bk_db_config();
 $database = $config['database'];
 if (!preg_match('/^[A-Za-z0-9_]+$/', $database)) {
@@ -19,8 +18,15 @@ if (!preg_match('/^[A-Za-z0-9_]+$/', $database)) {
 try {
     $connection = new mysqli($config['host'], $config['user'], $config['password'], '', $config['port']);
     $connection->set_charset('utf8mb4');
-    $connection->query("CREATE DATABASE IF NOT EXISTS `$database` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-    $connection->select_db($database);
+    try {
+        $connection->select_db($database);
+    } catch (mysqli_sql_exception $error) {
+        if ($error->getCode() !== 1049 || getenv('MYSQLDATABASE') !== false) {
+            throw $error;
+        }
+        $connection->query("CREATE DATABASE IF NOT EXISTS `$database` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+        $connection->select_db($database);
+    }
     $schema = file_get_contents(__DIR__ . '/schema.sql');
     if ($schema === false) {
         throw new RuntimeException('Unable to read api/schema.sql.');
@@ -34,11 +40,25 @@ try {
         }
     } while ($connection->more_results() && $connection->next_result());
 
-    $connection->query(
-        'ALTER TABLE bk_top_selling_products
-         ADD COLUMN IF NOT EXISTS is_visible TINYINT(1) NOT NULL DEFAULT 1,
-         ADD COLUMN IF NOT EXISTS is_pinned TINYINT(1) NOT NULL DEFAULT 0'
-    );
+    // Older installations may lack columns already included in schema.sql.
+    $upgrades = [
+        'bk_top_selling_products' => [
+            'is_visible' => 'TINYINT(1) NOT NULL DEFAULT 1',
+            'is_pinned' => 'TINYINT(1) NOT NULL DEFAULT 0',
+        ],
+        'bk_custom_reports' => [
+            'status' => "ENUM('Draft','Finalised','Archived') NOT NULL DEFAULT 'Draft'",
+            'deleted_at' => 'DATETIME(6) NULL',
+            'deleted_by_staff_id' => 'VARCHAR(32) NULL',
+            'deletion_reason' => 'VARCHAR(100) NULL',
+        ],
+    ];
+    foreach ($upgrades as $table => $columns) {
+        $existing = $connection->query("SHOW COLUMNS FROM `$table`")->fetch_all(MYSQLI_ASSOC);
+        foreach (array_diff_key($columns, array_column($existing, null, 'Field')) as $column => $definition) {
+            $connection->query("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
+        }
+    }
 
     $productCount = (int)$connection->query('SELECT COUNT(*) AS count FROM products')->fetch_assoc()['count'];
     if ($productCount === 0) {
@@ -74,14 +94,6 @@ try {
         }
         $insertProduct->close();
     }
-
-    $connection->query(
-        "ALTER TABLE bk_custom_reports
-         ADD COLUMN IF NOT EXISTS status ENUM('Draft','Finalised','Archived') NOT NULL DEFAULT 'Draft',
-         ADD COLUMN IF NOT EXISTS deleted_at DATETIME(6) NULL,
-         ADD COLUMN IF NOT EXISTS deleted_by_staff_id VARCHAR(32) NULL,
-         ADD COLUMN IF NOT EXISTS deletion_reason VARCHAR(100) NULL"
-    );
 
     $connection->query(
         "INSERT IGNORE INTO bk_payments
@@ -153,9 +165,6 @@ try {
     $state->close();
 
     fwrite(STDOUT, "Database setup complete: `$database`.\n");
-    fwrite(STDOUT, "Demo staff: staff@burgerkingdom.com / Staff@123\n");
-    fwrite(STDOUT, "Demo admin: admin@burgerkingdom.com / Admin@123\n");
-    fwrite(STDOUT, "Demo customer: customer@example.com / Customer@123\n");
     fwrite(STDOUT, "Existing paid database orders imported into the payment ledger: $migratedPayments.\n");
     fwrite(STDOUT, "Existing browser demo records were not imported.\n");
     $connection->close();
