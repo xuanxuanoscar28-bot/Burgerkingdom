@@ -21,6 +21,7 @@
         }
     ];
     let databaseMenuLoaded = false;
+    let topSellingProducts = null;
 
     function money(value) {
         return BK.money(value);
@@ -69,6 +70,7 @@
                 category,
                 image: localImage(row.image),
                 stock: row.stock === undefined || row.stock === null ? null : Number(row.stock),
+                soldQuantity: Number(row.sold_quantity || 0),
                 emoji: category === "Burger" ? "🍔" : category === "Side" ? "🍟" : category === "Drink" ? "🥤" : "🍽️"
             };
         }).filter(function (product) {
@@ -98,7 +100,26 @@
         return products;
     }
 
+    async function fetchTopSellingProducts() {
+        const response = await fetch(PRODUCTS_API + "?view=top-sellings", {
+            method: "GET",
+            headers: { Accept: "application/json" }
+        });
+        if (!response.ok) throw new Error("The top-selling product service returned HTTP " + response.status + ".");
+        const payload = await response.json();
+        if (!Array.isArray(payload)) throw new Error("The top-selling product service returned invalid data.");
+        return mapProducts(payload);
+    }
+
     function getFeaturedItems() {
+        if (topSellingProducts !== null) {
+            return topSellingProducts.map(function (featured, index) {
+                const item = BK.MENU.find(function (product) {
+                    return product.id === featured.id;
+                });
+                return item ? { item, soldQuantity: featured.soldQuantity, rank: index + 1 } : null;
+            }).filter(Boolean);
+        }
         return featuredProducts.map(function (featured) {
             const item = BK.MENU.find(function (product) {
                 return normaliseName(product.name) === normaliseName(featured.name);
@@ -111,24 +132,37 @@
         const grid = $("#signature-products");
         if (!grid) return;
 
-        grid.innerHTML = getFeaturedItems().map(function (featured) {
+        const section = $("#signature");
+        const featuredItems = getFeaturedItems();
+        if (section) section.hidden = featuredItems.length === 0;
+        grid.innerHTML = featuredItems.map(function (featured) {
             const item = featured.item;
             const soldOut = item.stock !== null && item.stock !== undefined &&
                 Number.isFinite(Number(item.stock)) && Number(item.stock) <= 0;
             const deal = BK.promotions.bestForItem(item.id);
 
-            return '<article class="signature-card">' +
-                (Number(item.id) === 1
-                    ? '<img class="signature-image" src="assets/royal-classic.png" alt="" loading="lazy" decoding="async">'
-                    : Number(item.id) === 2
-                        ? '<img class="signature-image" src="assets/golden-crown.png" alt="" loading="lazy" decoding="async">'
-                        : Number(item.id) === 4
-                            ? '<img class="signature-image" src="assets/crown-chicken.png" alt="" loading="lazy" decoding="async">'
-                            : "") +
+            const fallbackImages = {
+                1: "assets/royal-classic.png",
+                2: "assets/golden-crown.png",
+                4: "assets/crown-chicken.png"
+            };
+            const image = item.image || fallbackImages[Number(item.id)] || "";
+            const imageMarkup = image
+                ? '<img class="signature-image" src="' + UI.esc(image) + '" alt="" loading="lazy" decoding="async">'
+                : "";
+            return '<article class="signature-card"' +
+                (featured.rank ? ' data-rank="' + Number(featured.rank) + '"' : "") + '>' + imageMarkup +
                 '<div class="signature-card-body">' +
+                (featured.rank
+                    ? '<div class="top-selling-card-meta" aria-label="Rank ' + featured.rank + ", " +
+                        Number(featured.soldQuantity) + ' sold"><span class="top-selling-rank">TOP SELLER #' +
+                        String(featured.rank).padStart(2, "0") + '</span><span class="top-selling-sales">' +
+                        Number(featured.soldQuantity) + " sold" +
+                        "</span></div>"
+                    : "") +
                 (soldOut ? '<span class="sold-out-label">Sold Out</span>' : "") +
                 '<h3>' + UI.esc(item.name) + "</h3>" +
-                "<p>" + UI.esc(item.description || featured.description) + "</p>" +
+                "<p>" + UI.esc(item.description || featured.description || "") + "</p>" +
                 '<div class="signature-bottom"><span class="signature-price">' +
                 (deal ? "<s>" + money(item.price) + "</s> " : "") + money(deal ? deal.price : item.price) +
                 '</span><button class="add-item-button" type="button" data-add-item="' + Number(item.id) +
@@ -243,8 +277,10 @@
         });
 
         try {
-            const products = await fetchDatabaseMenu();
+            const results = await Promise.all([fetchDatabaseMenu(), fetchTopSellingProducts()]);
+            const products = results[0];
             BK.setMenu(products);
+            topSellingProducts = results[1];
             databaseMenuLoaded = true;
             renderProducts();
             renderOffer();

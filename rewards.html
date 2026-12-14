@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Kingdom | Royal Rewards</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo">♛ BURGER KINGDOM</a>
+
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="Menu.html">Menu</a>
+            <a href="promotions.html">Offers</a>
+            <a href="rewards.html">Rewards</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="account.html" class="account-link">Login</a>
+            <a href="manage-promotions.html" class="staff-link" hidden>Staff Panel</a>
+            <a href="cart.html" class="cart-link" aria-label="View cart, 0 items">Cart (0)</a>
+
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">
+                <span class="theme-icon">☀</span>
+                <span class="theme-text">Light Mode</span>
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="bk-hero">
+            <p class="eyebrow">ROYAL REWARDS</p>
+            <h1>Every Order Earns <span>Royal Points.</span></h1>
+            <p>Collect points with each purchase and exchange them for free food, drinks and exclusive Burger Kingdom merchandise.</p>
+        </section>
+        <section class="bk-page">
+            <div class="bk-container">
+                <div id="rw-summary"></div>
+
+                <div id="rw-tabs">
+                    <div class="tabs" role="tablist">
+                        <button type="button" class="tab" data-tab="catalog">Rewards</button>
+                        <button type="button" class="tab" data-tab="vouchers">My Vouchers</button>
+                        <button type="button" class="tab" data-tab="history">Points History</button>
+                    </div>
+
+                    <div class="tab-panel" data-panel="catalog">
+                        <div class="toolbar">
+                            <div class="chip-row" id="rw-filters">
+                                <button type="button" class="chip active" data-cat="">All</button>
+                                <button type="button" class="chip" data-cat="FOOD">Food</button>
+                                <button type="button" class="chip" data-cat="DRINK">Drinks</button>
+                                <button type="button" class="chip" data-cat="MERCH">Merchandise</button>
+                            </div>
+                            <div class="inline-controls">
+                                <input type="search" id="rw-search" placeholder="Search rewards..." aria-label="Search rewards">
+                                <select id="rw-sort" aria-label="Sort rewards"><option value="low">Lowest points</option><option value="high">Highest points</option></select>
+                            </div>
+                        </div>
+                        <div class="reward-grid" id="rw-grid"></div>
+                        <div class="bk-card how-earn">
+                            <h4>How to earn points</h4>
+                            <ul class="plain-list">
+                                <li><strong>1 point per RM1</strong> you pay (Silver x1.25, Gold x1.5)</li>
+                                <li><strong>+50 points</strong> welcome bonus when you register</li>
+                                <li><strong>+20 points once per review</strong> when your feedback is accepted</li>
+                                <li>Vouchers are valid for 30 days. Apply them in your cart at checkout.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="tab-panel" data-panel="vouchers" hidden>
+                        <div id="rw-vouchers"></div>
+                    </div>
+
+                    <div class="tab-panel" data-panel="history" hidden>
+                        <div class="table-wrap">
+                            <table class="bk-table">
+                                <thead><tr><th>Date</th><th>Activity</th><th>Points</th><th>Balance</th></tr></thead>
+                                <tbody id="rw-history"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <h2>♛ BURGER KINGDOM</h2>
+        <p>Where Taste Becomes Royalty.</p>
+        <p class="copyright">© 2026 Burger Kingdom. All Rights Reserved.</p>
+    </footer>
+
+    <script src="Script1.js"></script>
+    <script src="store.js"></script>
+    <script src="ui.js"></script>
+    <script src="rewards.js"></script>
+</body>
+</html>

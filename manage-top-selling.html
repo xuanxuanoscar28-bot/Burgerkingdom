@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Kingdom | Top Selling</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+    <style>
+        .top-selling-intro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0}
+        .top-selling-stat{padding:18px 20px;border:1px solid rgba(190,155,76,.32);border-radius:16px;background:rgba(190,155,76,.07)}
+        .top-selling-stat span{display:block;color:var(--bk-muted);font-size:13px}
+        .top-selling-stat strong{display:block;margin-top:8px;font-size:23px}
+        .top-selling-note{padding:16px 18px;margin:16px 0;border-left:3px solid #c9a84d;background:rgba(190,155,76,.07);line-height:1.6}
+        .top-selling-pin-form{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:18px 0}
+        .top-selling-pin-form .field{min-width:220px;margin:0}
+        .top-selling-pin-form .pin-order-field{min-width:120px;max-width:150px}
+        .top-selling-table td{vertical-align:middle}
+        .top-selling-product{display:flex;align-items:center;gap:12px;min-width:200px}
+        .top-selling-photo{width:48px;height:48px;flex:0 0 48px;object-fit:cover;border-radius:12px}
+        .top-selling-order-form{display:flex;align-items:center;gap:8px}
+        .top-selling-order-form select{min-width:105px}
+        .top-selling-order-form input{width:80px}
+        .top-selling-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .sales-rank{font-weight:800;color:#c7a64b}
+        .sales-rank.none{color:var(--bk-muted);font-weight:400}
+        @media(max-width:760px){.top-selling-intro{grid-template-columns:1fr}.top-selling-order-form{align-items:flex-start;flex-direction:column}}
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">â™› BURGER KINGDOM</a>
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="Menu.html">Menu</a>
+            <a href="account.html" class="account-link">Login</a>
+            <a href="manage-dashboard.html" class="staff-link" hidden>Staff Panel</a>
+            <a href="cart.html" class="cart-link">Cart (0)</a>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">
+                <span class="theme-icon">â˜€</span><span class="theme-text">Light Mode</span>
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="bk-page">
+            <div class="bk-container">
+                <div class="manage-tabs" id="manage-tabs"></div>
+                <div class="page-head">
+                    <div>
+                        <p class="eyebrow">LIVE SALES RANKING</p>
+                        <h1>Top Selling</h1>
+                        <p class="muted-text">Products are ranked from paid item quantities. Changes here control which ranked items appear on the homepage.</p>
+                    </div>
+                </div>
+                <div id="top-selling-alert" role="status" hidden></div>
+
+                <div class="top-selling-intro" aria-live="polite">
+                    <article class="top-selling-stat"><span>Tracked Products</span><strong id="tracked-count">Loading...</strong></article>
+                    <article class="top-selling-stat"><span>Paid Items Sold</span><strong id="paid-items-total">Loading...</strong></article>
+                    <article class="top-selling-stat"><span>Most Ordered</span><strong id="most-ordered-product">Loading...</strong></article>
+                </div>
+
+                <div class="top-selling-note">
+                    Sales rank updates from completed payments. Hidden products stay in the menu but are omitted from the homepage section.
+                    Pins prioritize items ahead of automatic rankings. Lower pin-order numbers come first (0 is highest priority).
+                    A pin does not bypass the paid-sale requirement, and the homepage shows only three products.
+                </div>
+
+                <section class="bk-card">
+                    <h2>Pin an Item</h2>
+                    <p class="muted-text">Only visible items with at least one paid sale can appear. Pins prioritize them within the homepage's three slots.</p>
+                    <form id="top-selling-pin-form" class="top-selling-pin-form">
+                        <div class="field">
+                            <label for="pin-product">Menu item</label>
+                            <select id="pin-product" required><option value="">Choose a product</option></select>
+                        </div>
+                        <div class="field pin-order-field">
+                            <label for="pin-order">Pin order</label>
+                            <input id="pin-order" type="number" min="0" max="2147483647" step="1" value="0" required>
+                        </div>
+                        <button class="btn" type="submit">Pin Item</button>
+                    </form>
+                </section>
+
+                <section class="bk-card" style="margin-top:22px">
+                    <div class="menu-admin-toolbar">
+                        <div>
+                            <h2>Sales &amp; Display Controls</h2>
+                            <p class="muted-text" id="product-count">Loading products...</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="bk-table top-selling-table">
+                            <thead><tr><th>Sales rank</th><th>Menu item</th><th>Paid quantity</th><th>Homepage</th><th>Pin order</th><th>Actions</th></tr></thead>
+                            <tbody id="top-selling-table"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <h2>â™› BURGER KINGDOM</h2>
+        <p>Where Taste Becomes Royalty.</p>
+        <p class="copyright">Â© 2026 Burger Kingdom. All Rights Reserved.</p>
+    </footer>
+
+    <script src="Script1.js"></script>
+    <script src="store.js"></script>
+    <script src="ui.js"></script>
+    <script src="api-client.js"></script>
+    <script src="manage-top-selling.js"></script>
+</body>
+</html>

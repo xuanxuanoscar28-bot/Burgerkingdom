@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS bk_staff_tasks (
+    task_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    task_title VARCHAR(100) NOT NULL,
+    description VARCHAR(500) NOT NULL DEFAULT '',
+    category ENUM('General Operations', 'Customer Feedback', 'Billing & Payment', 'Promotions & Offers', 'Sales Reports', 'Inventory', 'Others') NOT NULL,
+    priority ENUM('Low', 'Medium', 'High') NOT NULL,
+    status ENUM('Pending', 'In Progress', 'Completed') NOT NULL DEFAULT 'Pending',
+    due_date DATE NOT NULL,
+    due_time TIME NULL,
+    created_by VARCHAR(32) NOT NULL,
+    created_at DATETIME(6) NOT NULL,
+    updated_at DATETIME(6) NOT NULL,
+    completed_at DATETIME(6) NULL,
+    deleted_at DATETIME(6) NULL,
+    deleted_by VARCHAR(32) NULL,
+    deletion_reason VARCHAR(100) NULL,
+    KEY ix_bk_staff_tasks_active_status (deleted_at, status),
+    KEY ix_bk_staff_tasks_due (deleted_at, due_date, due_time),
+    KEY ix_bk_staff_tasks_created (created_at),
+    CONSTRAINT fk_bk_staff_tasks_creator FOREIGN KEY (created_by) REFERENCES bk_staff_accounts(staff_id),
+    CONSTRAINT fk_bk_staff_tasks_deleted_by FOREIGN KEY (deleted_by) REFERENCES bk_staff_accounts(staff_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

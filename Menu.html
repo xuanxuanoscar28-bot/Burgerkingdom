@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Kingdom | Our Collection</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+</head>
+
+<body class="menu-page">
+
+    <header>
+        <a href="index.html" class="logo">
+            ♛ BURGER KINGDOM
+        </a>
+
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="Menu.html">Menu</a>
+            <a href="promotions.html">Offers</a>
+            <a href="rewards.html">Rewards</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="account.html" class="account-link">Login</a>
+            <a href="manage-promotions.html" class="staff-link" hidden>Staff Panel</a>
+            <a href="cart.html" class="cart-link" aria-label="View cart, 0 items">Cart (0)</a>
+
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">
+                <span class="theme-icon">☀</span>
+                <span class="theme-text">Light Mode</span>
+            </button>
+        </nav>
+    </header>
+
+    <section class="menu">
+        <p class="eyebrow">100 DISTINCTIVE BITES, SIPS &amp; TREATS</p>
+
+        <h2>Our Signature Selection</h2>
+
+        <div class="menu-categories" aria-label="Menu categories">
+            <button type="button" class="menu-category active" data-category="Burger"><span>Burgers</span><span class="category-count">0</span></button>
+            <button type="button" class="menu-category" data-category="Side"><span>Sides</span><span class="category-count">0</span></button>
+            <button type="button" class="menu-category" data-category="Drink"><span>Drinks</span><span class="category-count">0</span></button>
+            <button type="button" class="menu-category" data-category="Dessert"><span>Desserts</span><span class="category-count">0</span></button>
+        </div>
+
+        <div class="food-container" aria-live="polite"></div>
+    </section>
+
+    <footer>
+        <h2>♛ BURGER KINGDOM</h2>
+        <p>Where Taste Becomes Royalty.</p>
+        <p class="copyright">
+            © 2026 Burger Kingdom. All Rights Reserved.
+        </p>
+    </footer>
+
+    <script src="Script1.js"></script>
+    <script src="store.js"></script>
+    <script src="ui.js"></script>
+</body>
+</html>

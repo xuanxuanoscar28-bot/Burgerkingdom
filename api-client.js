@@ -7,6 +7,7 @@
         options = options || {};
         const method = options.method || "GET";
         const payload = options.body || {};
+        const isFormData = typeof FormData !== "undefined" && payload instanceof FormData;
         const headers = { Accept: "application/json" };
         if (method !== "GET") {
             if (!csrfToken) {
@@ -15,9 +16,13 @@
                 if (!tokenResponse.ok) throw new Error(tokenData.error || "Could not obtain a request security token.");
                 csrfToken = tokenData.csrfToken;
             }
-            headers["Content-Type"] = "application/json";
             headers["X-CSRF-Token"] = csrfToken;
-            options.body = JSON.stringify(payload);
+            if (isFormData) {
+                options.body = payload;
+            } else {
+                headers["Content-Type"] = "application/json";
+                options.body = JSON.stringify(payload);
+            }
         }
         const response = await fetch(url, {
             method,
@@ -38,13 +43,14 @@
             throw failure;
         }
         if (data.csrfToken) csrfToken = data.csrfToken;
-        else if (method !== "GET" && payload.action === "logout") csrfToken = null;
+        else if (method !== "GET" && !isFormData && payload.action === "logout") csrfToken = null;
         return data;
     }
 
     window.BKApi = {
         get: url => request(url),
         post: (url, body) => request(url, { method: "POST", body }),
+        postForm: (url, body) => request(url, { method: "POST", body }),
         setCsrfToken: token => { csrfToken = token || null; },
         clearCsrfToken: () => { csrfToken = null; }
     };
