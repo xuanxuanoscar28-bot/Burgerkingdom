@@ -6,6 +6,33 @@ require_once __DIR__ . '/db.php';
 
 header('Cache-Control: no-store');
 
+function bk_catalogue_photo(int $productId): string
+{
+    // The original 100 products have photos bundled with the site.
+    $namedPhotos = [
+        1 => 'royal-classic.png',
+        2 => 'golden-crown.png',
+        4 => 'crown-chicken.png',
+        9 => 'smoky-bbq-bacon-stack.png',
+        10 => 'crispy-pepper-jack-chicken.png',
+        11 => 'spicy-jalapeno-crown.png',
+    ];
+    if (isset($namedPhotos[$productId])) {
+        return 'assets/' . $namedPhotos[$productId];
+    }
+    if ($productId < 1 || $productId > 100) {
+        return '';
+    }
+
+    foreach (['photo', 'drink', 'dessert'] as $prefix) {
+        $path = sprintf('assets/menu/%s-%03d.png', $prefix, $productId);
+        if (is_file(dirname(__DIR__) . '/' . $path)) {
+            return $path;
+        }
+    }
+    return '';
+}
+
 function bk_product_rows(mysqli_result $result): array
 {
     $products = [];
@@ -13,6 +40,9 @@ function bk_product_rows(mysqli_result $result): array
         $row['product_id'] = (int)$row['product_id'];
         $row['price'] = (float)$row['price'];
         $row['stock'] = (int)$row['stock'];
+        if ($row['image'] === '') {
+            $row['image'] = bk_catalogue_photo($row['product_id']);
+        }
         if (isset($row['sort_order'])) $row['sort_order'] = (int)$row['sort_order'];
         if (isset($row['sold_quantity'])) $row['sold_quantity'] = (int)$row['sold_quantity'];
         if (isset($row['is_visible'])) $row['is_visible'] = (bool)$row['is_visible'];
