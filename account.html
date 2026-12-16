@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Burger Kingdom | My Account</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="modules.css">
+    <link rel="stylesheet" href="modules.css?v=account-visibility-1">
 </head>
 
 <body>
@@ -54,14 +54,14 @@
                             <p class="auth-switch">New to the Kingdom? <button type="button" data-auth-register>Create an account</button></p>
                             <details class="auth-help" id="forgot-password-panel">
                                 <summary>Forgot your password?</summary>
-                                <p>This demo uses a one-time recovery code instead of email. Enter the code you saved when you registered or generated it in your profile.</p>
+                                <p>Request a one-time code by email. The code expires after 10 minutes.</p>
                                 <form id="reset-password-form" novalidate>
                                     <div data-alert></div>
                                     <div class="field" data-field="email"><label>Email</label><input type="email" name="email" maxlength="80" autocomplete="username"><small class="field-error"></small></div>
-                                    <div class="field" data-field="recoveryCode"><label>Recovery code</label><input type="text" name="recoveryCode" maxlength="48" autocomplete="off" spellcheck="false"><small class="field-error"></small></div>
+                                    <div class="field" data-field="otp"><label>One-time code (OTP)</label><input type="text" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"><small class="field-error"></small></div>
                                     <div class="field" data-field="next"><label>New password</label><input type="password" name="next" maxlength="64" autocomplete="new-password"><small class="field-hint">8+ characters with upper-case, lower-case and a number.</small><small class="field-error"></small></div>
                                     <div class="field" data-field="confirm"><label>Confirm new password</label><input type="password" name="confirm" maxlength="64" autocomplete="new-password"><small class="field-error"></small></div>
-                                    <div class="form-actions"><button type="submit" class="btn sm">Reset Password</button></div>
+                                    <div class="form-actions"><button type="button" class="btn sm outline" id="send-password-otp">Send OTP</button><button type="submit" class="btn sm">Reset Password</button></div>
                                 </form>
                             </details>
                             <div class="demo-box" id="demo-accounts">
@@ -171,10 +171,6 @@
                                 <strong>Last Login</strong>
                                 <p id="staff-last-login-value"></p>
                             </div>
-                            <div class="recovery-setup" id="recovery-setup">
-                                <p id="recovery-code-status" class="muted-text"></p>
-                                <button type="button" class="btn sm outline" id="generate-recovery-code">Generate Recovery Code</button>
-                            </div>
                         </div>
                         </section>
 
@@ -259,9 +255,9 @@
     </footer>
 
     <script src="Script1.js"></script>
-    <script src="store.js"></script>
+    <script src="store.js?v=otp-reset-1"></script>
     <script src="ui.js"></script>
     <script src="api-client.js"></script>
-    <script src="account.js"></script>
+    <script src="account.js?v=otp-reset-1"></script>
 </body>
 </html>

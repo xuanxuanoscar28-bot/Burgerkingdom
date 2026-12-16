@@ -31,43 +31,6 @@
         UI.refreshNav();
     }
 
-    function createRecoveryCode() {
-        if (!window.crypto || !window.crypto.getRandomValues || !window.crypto.subtle) {
-            throw new Error("Secure recovery codes are not supported by this browser.");
-        }
-        const bytes = new Uint8Array(24);
-        window.crypto.getRandomValues(bytes);
-        return Array.from(bytes, function (byte) {
-            return byte.toString(16).padStart(2, "0");
-        }).join("").toUpperCase();
-    }
-
-    async function hashRecoveryCode(code) {
-        const bytes = new TextEncoder().encode(String(code).trim().toUpperCase());
-        const digest = await window.crypto.subtle.digest("SHA-256", bytes);
-        return Array.from(new Uint8Array(digest), function (byte) {
-            return byte.toString(16).padStart(2, "0");
-        }).join("");
-    }
-
-    function showRecoveryCode(code) {
-        const modal = UI.modal(
-            "<h3>Save your recovery code</h3>" +
-            '<p class="modal-text">Use this one-time code with your email to reset your password. It is shown only once. This local demo does not email the code.</p>' +
-            '<p class="recovery-code"><code>' + esc(code) + "</code></p>" +
-            '<div class="modal-actions"><button type="button" class="btn" data-close>I saved my code</button></div>'
-        );
-        const codeElement = $(".recovery-code code", modal.root);
-        codeElement.addEventListener("click", function () {
-            const selection = window.getSelection();
-            if (!selection) return;
-            const range = document.createRange();
-            range.selectNodeContents(codeElement);
-            selection.removeAllRanges();
-            selection.addRange(range);
-        });
-    }
-
     function render() {
         const user = BK.users.current();
         const isStaff = !!user && user.role === "staff";
@@ -101,7 +64,7 @@
         $("#profile-summary").innerHTML = isStaff
             ? '<div class="staff-profile-heading"><div><h2>' + esc(user.name) + '</h2><p>' + esc(staffId) + " · Staff</p></div><span class=\"staff-status\"><span aria-hidden=\"true\">●</span> " + esc(accountStatus) + "</span></div>"
             : "<h2>" + esc(user.name) + "</h2><p>" + esc(user.email) + " · " + esc(user.phone) + "</p>" +
-                '<div class="badge-row">' + UI.badge(user.role === "admin" ? "Administrator" : "Customer", user.role === "customer" ? "info" : "gold") +
+                '<div class="badge-row">' + (isAdmin ? UI.badge("Administrator", "gold") : "") +
                 (customer ? UI.badge(tier.label + " member", "gold") + UI.badge(BK.points.balance(user.id) + " points", "ok") : "") + "</div>" +
                 '<p class="fb-meta">Member since ' + BK.formatDate(user.createdAt) + "</p>" +
                 (customer
@@ -114,9 +77,9 @@
         pf.elements.email.value = user.email;
         pf.elements.staffId.value = staffId;
         pf.elements.role.value = isStaff ? "Staff" : "";
-        pf.elements.status.value = accountStatus;
+        pf.elements.status.value = isStaff ? accountStatus : "";
         pf.elements.adminRole.value = isAdmin ? "Administrator" : "";
-        pf.elements.adminStatus.value = accountStatus;
+        pf.elements.adminStatus.value = isAdmin ? accountStatus : "";
         pf.elements.name.readOnly = isStaff && !staffProfileEditing;
         pf.elements.phone.readOnly = isStaff && !staffProfileEditing;
         const profileSubmit = $("#profile-submit");
@@ -126,7 +89,6 @@
         $("#security-title").textContent = isStaff ? "Account Security" : "Change Password";
         $("#staff-security-summary").hidden = !isStaff;
         $("#password-form").hidden = isStaff;
-        $("#recovery-setup").hidden = isStaff;
         $("#staff-last-login").hidden = !isStaff;
         $("#staff-last-login-value").textContent = user.lastLoginAt ? BK.formatDateTime(user.lastLoginAt) : "Not recorded yet";
         $("#address-card").hidden = isStaff;
@@ -135,9 +97,6 @@
         $("#payment-method-card").hidden = isStaff;
         $("#deactivate-btn").hidden = isStaff;
         $("#reset-demo").hidden = isStaff;
-        $("#recovery-code-status").textContent = user.recoveryHash
-            ? "A recovery code is set. Generate a new one to replace it."
-            : "No recovery code is set. Save one now to recover your account in this demo.";
 
         if (customer) {
             const addresses = Array.isArray(user.addresses) ? user.addresses : [];
@@ -235,15 +194,6 @@
     UI.bindForm($("#register-form"), async function () {
         const f = $("#register-form");
         const d = UI.formData(f);
-        let recoveryCode, recoveryHash;
-        try {
-            recoveryCode = createRecoveryCode();
-            recoveryHash = await hashRecoveryCode(recoveryCode);
-        } catch (error) {
-            UI.showErrors(f, { form: error.message || "Could not create a recovery code." });
-            return;
-        }
-        d.recoveryHash = recoveryHash;
         const validationErrors = BK.users.validateRegistration(d);
         if (Object.keys(validationErrors).length) {
             UI.showErrors(f, validationErrors);
@@ -291,26 +241,62 @@
             UI.showErrors(loginForm, { form: "Your account was created, but the server session could not be cleared. Please reload before logging in." });
             UI.toast(error.message || "Account created, but session cleanup failed.", "error");
         }
-        showRecoveryCode(recoveryCode);
     });
 
     UI.bindForm($("#reset-password-form"), async function () {
         const f = $("#reset-password-form");
         const d = UI.formData(f);
+        const validation = BK.users.validatePasswordReset(d);
+        if (!validation.ok) { UI.showErrors(f, validation.errors); return; }
+        const submit = f.querySelector('[type="submit"]');
+        submit.disabled = true;
         try {
-            d.recoveryHash = await hashRecoveryCode(d.recoveryCode);
+            const result = await BKApi.post("api/auth.php", {
+                action: "resetPasswordWithOtp",
+                email: d.email,
+                otp: d.otp,
+                newPassword: d.next,
+                confirmPassword: d.confirm
+            });
+            const synced = BK.users.syncPasswordAfterReset(d.email, d.next, result.account);
+            if (!synced.ok) {
+                UI.showErrors(f, synced.errors);
+                return;
+            }
+            f.reset();
+            UI.clearErrors(f);
+            $("#forgot-password-panel").open = false;
+            UI.toast("Password reset. You can now sign in with your new password.", "success");
+            $("#login-form").elements.email.value = d.email.trim();
+            $("#login-form").elements.password.focus();
         } catch (error) {
-            UI.showErrors(f, { form: error.message || "Could not verify the recovery code." });
+            UI.showErrors(f, { form: error.message || "Unable to reset the password. Please try again." });
+        } finally {
+            submit.disabled = false;
+        }
+    });
+
+    $("#send-password-otp").addEventListener("click", async function () {
+        const f = $("#reset-password-form");
+        const button = this;
+        const email = String(f.elements.email.value || "").trim();
+        if (!email) {
+            UI.showErrors(f, { email: "Email is required." });
             return;
         }
-        const res = BK.users.resetPassword(d);
-        if (!res.ok) { UI.showErrors(f, res.errors); return; }
-        f.reset();
         UI.clearErrors(f);
-        $("#forgot-password-panel").open = false;
-        UI.toast("Password reset. You can now sign in with your new password.", "success");
-        $("#login-form").elements.email.value = d.email.trim();
-        $("#login-form").elements.password.focus();
+        button.disabled = true;
+        try {
+            const result = await BKApi.post("api/auth.php", {
+                action: "requestPasswordResetOtp",
+                email
+            });
+            UI.toast(result.message, "info");
+        } catch (error) {
+            UI.showErrors(f, { form: error.message || "Unable to request a one-time code." });
+        } finally {
+            button.disabled = false;
+        }
     });
 
     /* demo accounts */
@@ -389,32 +375,6 @@
             form.scrollIntoView({ behavior: "smooth", block: "center" });
             form.elements.current.focus();
         }
-    });
-
-    $("#generate-recovery-code").addEventListener("click", async function () {
-        const user = BK.users.current();
-        if (!user) return;
-        if (user.recoveryHash) {
-            const ok = await UI.confirm(
-                "Replace recovery code?",
-                "Your current recovery code will stop working. Save the new code when it appears.",
-                "Replace",
-                true
-            );
-            if (!ok) return;
-        }
-        let recoveryCode, recoveryHash;
-        try {
-            recoveryCode = createRecoveryCode();
-            recoveryHash = await hashRecoveryCode(recoveryCode);
-        } catch (error) {
-            UI.toast(error.message || "Could not create a recovery code.", "error");
-            return;
-        }
-        const res = BK.users.setRecoveryCode(user.id, recoveryHash);
-        if (!res.ok) { UI.toast(res.errors.form, "error"); return; }
-        render();
-        showRecoveryCode(recoveryCode);
     });
 
     UI.bindForm($("#address-form"), function () {

@@ -40,6 +40,9 @@
             if (response.status === 403) csrfToken = null;
             const failure = new Error(data.error || "The server request failed.");
             failure.status = response.status;
+            if (data.errors && typeof data.errors === "object" && !Array.isArray(data.errors)) {
+                failure.errors = data.errors;
+            }
             throw failure;
         }
         if (data.csrfToken) csrfToken = data.csrfToken;

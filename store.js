@@ -375,7 +375,18 @@ const BK = (function () {
        4. USERS & SESSION
     ------------------------------------------------------------------ */
     const users = {
-        all: () => read("users", []),
+        all() {
+            const list = read("users", []);
+            let changed = false;
+            list.forEach(function (user) {
+                if (Object.prototype.hasOwnProperty.call(user, "recoveryHash")) {
+                    delete user.recoveryHash;
+                    changed = true;
+                }
+            });
+            if (changed) write("users", list);
+            return list;
+        },
         byId: id => users.all().find(u => u.id === id) || null,
         byEmail: email => users.all().find(u => u.email.toLowerCase() === String(email).trim().toLowerCase()) || null,
         customers: () => users.all().filter(u => u.role === "customer"),
@@ -576,35 +587,50 @@ const BK = (function () {
             return { ok: true };
         },
 
-        resetPassword(d) {
+        validatePasswordReset(d) {
             const errors = {};
             const email = String(d.email || "").trim().toLowerCase();
-            const code = String(d.recoveryHash || "");
             if (!email) errors.email = "Email is required.";
             else if (!V.isEmail(email)) errors.email = "Enter a valid email address.";
+            if (!/^\d{6}$/.test(String(d.otp || "").trim())) errors.otp = "Enter the 6-digit one-time code.";
             users.validatePassword(d.next || "", errors, "next");
             if (!errors.next && d.next !== d.confirm) errors.confirm = "Passwords do not match.";
-            if (Object.keys(errors).length) return { ok: false, errors };
-
-            const list = users.all();
-            const user = list.find(x => x.email.toLowerCase() === email);
-            if (!user || user.active === false || !user.recoveryHash || user.recoveryHash !== code) {
-                return { ok: false, errors: { form: "Could not reset the password. Check your email and recovery code, or sign in and change your password." } };
-            }
-            user.passHash = hashPassword(d.next);
-            user.recoveryHash = null;
-            write("users", list);
-            return { ok: true };
+            return { ok: Object.keys(errors).length === 0, errors };
         },
 
-        setRecoveryCode(userId, recoveryHash) {
+        syncPasswordAfterReset(email, password, account) {
+            email = String(email || "").trim().toLowerCase();
+            if (!account || String(account.email || "").trim().toLowerCase() !== email || !account.name) {
+                return { ok: false, errors: { form: "The server reset succeeded, but this browser could not refresh the account. Please contact support." } };
+            }
             const list = users.all();
-            const user = list.find(x => x.id === userId);
-            if (!user) return { ok: false, errors: { form: "Account not found." } };
-            const hash = String(recoveryHash || "");
-            if (!/^[a-f0-9]{64}$/.test(hash)) return { ok: false, errors: { form: "Could not save the recovery code. Please try again." } };
-            user.recoveryHash = hash;
+            let user = list.find(x => x.email.toLowerCase() === email);
+            if (user && user.role !== "customer") {
+                return { ok: false, errors: { form: "The server reset succeeded, but this browser account could not be refreshed. Please contact support." } };
+            }
+            if (!user) {
+                let id = String(account.id || "");
+                if (!id || list.some(x => x.id === id)) id = nextId("user", "U-", 3);
+                user = {
+                    id,
+                    name: String(account.name),
+                    email,
+                    phone: String(account.phone || ""),
+                    passHash: hashPassword(password),
+                    role: "customer",
+                    active: true,
+                    addresses: [],
+                    createdAt: account.createdAt || nowISO()
+                };
+                list.push(user);
+            } else {
+                user.passHash = hashPassword(password);
+                user.active = true;
+            }
             write("users", list);
+            const loginFails = read("loginFails", {});
+            delete loginFails[email];
+            write("loginFails", loginFails);
             return { ok: true };
         },
 

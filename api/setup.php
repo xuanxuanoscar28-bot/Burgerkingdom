@@ -42,6 +42,9 @@ try {
 
     // Older installations may lack columns already included in schema.sql.
     $upgrades = [
+        'products' => [
+            'is_available' => 'TINYINT(1) NOT NULL DEFAULT 1',
+        ],
         'bk_top_selling_products' => [
             'is_visible' => 'TINYINT(1) NOT NULL DEFAULT 1',
             'is_pinned' => 'TINYINT(1) NOT NULL DEFAULT 0',

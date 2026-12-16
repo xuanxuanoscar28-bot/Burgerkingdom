@@ -40,6 +40,8 @@ function bk_product_rows(mysqli_result $result): array
         $row['product_id'] = (int)$row['product_id'];
         $row['price'] = (float)$row['price'];
         $row['stock'] = (int)$row['stock'];
+        if (isset($row['is_available'])) $row['is_available'] = (bool)$row['is_available'];
+        if (isset($row['has_purchases'])) $row['has_purchases'] = (bool)$row['has_purchases'];
         if ($row['image'] === '') {
             $row['image'] = bk_catalogue_photo($row['product_id']);
         }
@@ -59,13 +61,15 @@ function bk_product_clean(array $data): array
     $description = trim((string)($data['description'] ?? ''));
     $category = trim((string)($data['category'] ?? ''));
     $priceValue = $data['price'] ?? null;
+    $priceText = is_string($priceValue) || is_numeric($priceValue) ? trim((string)$priceValue) : '';
     $errors = [];
 
     if ($name === '' || strlen($name) > 160) $errors['product_name'] = 'Product name is required and must be 160 characters or fewer.';
     if (strlen($description) > 2000) $errors['description'] = 'Description must be 2000 characters or fewer.';
     if (!in_array($category, ['Burger', 'Side', 'Drink', 'Dessert'], true)) $errors['category'] = 'Choose a valid menu category.';
-    if (!is_numeric($priceValue) || !is_finite((float)$priceValue) || (float)$priceValue < 0 || (float)$priceValue > 999999.99) {
-        $errors['price'] = 'Enter a valid price between 0 and 999999.99.';
+    if (!preg_match('/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/D', $priceText) ||
+        !is_finite((float)$priceText) || (float)$priceText <= 0 || (float)$priceText > 999999.99) {
+        $errors['price'] = 'Enter a price greater than 0 and no more than 999999.99, with up to 2 decimal places.';
     }
     if ($errors) bk_json(['error' => 'Product validation failed.', 'errors' => $errors], 422);
 
@@ -140,8 +144,8 @@ try {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     if ($method === 'GET') {
         $view = (string)($_GET['view'] ?? '');
-        if ($view === 'top-sellings' || $view === 'top-selling-management') {
-            if ($view === 'top-selling-management') {
+        if ($view === 'top-sellings' || $view === 'top-selling-management' || $view === 'management') {
+            if ($view === 'top-selling-management' || $view === 'management') {
                 $staff = bk_require_staff($conn);
                 if ($staff['role'] !== 'admin') bk_json(['error' => 'Administrator access is required.'], 403);
             }
@@ -157,12 +161,19 @@ try {
                 LEFT JOIN bk_top_selling_products settings ON settings.product_id = p.product_id';
             $projection = '
                 SELECT p.product_id, p.product_name, p.description, p.price, p.category, p.image, p.stock,
+                       p.is_available,
+                       EXISTS(
+                           SELECT 1 FROM bk_order_items purchased
+                           WHERE purchased.product_id = CAST(p.product_id AS CHAR) COLLATE utf8mb4_unicode_ci
+                       ) AS has_purchases,
                        COALESCE(sales.sold_quantity, 0) AS sold_quantity,
                        COALESCE(settings.sort_order, 0) AS sort_order,
                        COALESCE(settings.is_visible, 1) AS is_visible,
                        COALESCE(settings.is_pinned, 0) AS is_pinned,
                        (settings.product_id IS NOT NULL) AS has_settings';
-            if ($view === 'top-selling-management') {
+            if ($view === 'management') {
+                $result = $conn->query($projection . $source . ' ORDER BY p.product_id ASC');
+            } elseif ($view === 'top-selling-management') {
                 $result = $conn->query(
                     $projection . $source . '
                     ORDER BY is_visible DESC, is_pinned DESC,
@@ -172,7 +183,8 @@ try {
             } else {
                 $result = $conn->query(
                     $projection . $source . '
-                    WHERE COALESCE(settings.is_visible, 1) = 1 AND COALESCE(sales.sold_quantity, 0) > 0
+                        WHERE p.is_available = 1 AND COALESCE(settings.is_visible, 1) = 1
+                              AND COALESCE(sales.sold_quantity, 0) > 0
                     ORDER BY COALESCE(settings.is_pinned, 0) DESC,
                              CASE WHEN settings.is_pinned = 1 THEN settings.sort_order END ASC,
                              sales.sold_quantity DESC, p.product_id ASC
@@ -181,7 +193,7 @@ try {
             }
         } else {
             $result = $conn->query(
-                'SELECT product_id, product_name, description, price, category, image, stock
+                'SELECT product_id, product_name, description, price, category, image, stock, is_available
                  FROM products ORDER BY product_id ASC'
             );
         }
@@ -268,10 +280,52 @@ try {
         bk_json(['productId' => (int)$id]);
     }
 
+    if ($action === 'availability-update') {
+        $id = filter_var($data['product_id'] ?? null, FILTER_VALIDATE_INT);
+        $available = filter_var($data['is_available'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        if ($id === false || $id < 1 || $available === null) {
+            bk_json(['error' => 'Product availability is invalid.'], 422);
+        }
+        $availableValue = $available ? 1 : 0;
+        $update = $conn->prepare('UPDATE products SET is_available = ? WHERE product_id = ?');
+        $update->bind_param('ii', $availableValue, $id);
+        $update->execute();
+        $found = $update->affected_rows > 0;
+        $update->close();
+        if (!$found) {
+            $check = $conn->prepare('SELECT product_id FROM products WHERE product_id = ? LIMIT 1');
+            $check->bind_param('i', $id);
+            $check->execute();
+            $found = (bool)$check->get_result()->fetch_assoc();
+            $check->close();
+        }
+        if (!$found) bk_json(['error' => 'Product not found.'], 404);
+        bk_json(['productId' => (int)$id, 'isAvailable' => (bool)$availableValue]);
+    }
+
     if ($action === 'delete') {
         $id = filter_var($data['product_id'] ?? null, FILTER_VALIDATE_INT);
         if ($id === false || $id < 1) bk_json(['error' => 'Product not found.'], 404);
         $conn->begin_transaction();
+        $productLock = $conn->prepare('SELECT product_id FROM products WHERE product_id = ? FOR UPDATE');
+        $productLock->bind_param('i', $id);
+        $productLock->execute();
+        $productExists = (bool)$productLock->get_result()->fetch_assoc();
+        $productLock->close();
+        if (!$productExists) {
+            $conn->rollback();
+            bk_json(['error' => 'Product not found.'], 404);
+        }
+        $purchases = $conn->prepare('SELECT 1 FROM bk_order_items WHERE product_id = ? LIMIT 1');
+        $productIdText = (string)$id;
+        $purchases->bind_param('s', $productIdText);
+        $purchases->execute();
+        $hasPurchases = (bool)$purchases->get_result()->fetch_assoc();
+        $purchases->close();
+        if ($hasPurchases) {
+            $conn->rollback();
+            bk_json(['error' => 'This item has customer orders and cannot be deleted. Mark it unavailable instead.'], 409);
+        }
         $featured = $conn->prepare('DELETE FROM bk_top_selling_products WHERE product_id = ?');
         $featured->bind_param('i', $id);
         $featured->execute();
@@ -318,9 +372,10 @@ try {
         $position = $positionValue === null ? 0 : filter_var($positionValue, FILTER_VALIDATE_INT);
         $visible = filter_var($data['is_visible'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
         $pinned = filter_var($data['is_pinned'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        $available = filter_var($data['is_available'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
         if ($id === false || $id < 1 || $position === false || $position < 0 || $position > 2147483647 ||
-            $visible === null || $pinned === null) {
-            bk_json(['error' => 'Visibility and pin settings are invalid.'], 422);
+            $visible === null || $pinned === null || $available === null) {
+            bk_json(['error' => 'Availability, visibility, and pin settings are invalid.'], 422);
         }
         $exists = $conn->prepare('SELECT product_id FROM products WHERE product_id = ? LIMIT 1');
         $exists->bind_param('i', $id);
@@ -331,6 +386,12 @@ try {
         $position = $pinned ? (int)$position : 0;
         $visibleValue = $visible ? 1 : 0;
         $pinnedValue = $pinned ? 1 : 0;
+        $availableValue = $available ? 1 : 0;
+        $conn->begin_transaction();
+        $availabilityUpdate = $conn->prepare('UPDATE products SET is_available = ? WHERE product_id = ?');
+        $availabilityUpdate->bind_param('ii', $availableValue, $id);
+        $availabilityUpdate->execute();
+        $availabilityUpdate->close();
         $update = $conn->prepare(
             'INSERT INTO bk_top_selling_products (product_id, sort_order, created_at_utc, is_visible, is_pinned)
              VALUES (?, ?, UTC_TIMESTAMP(6), ?, ?)
@@ -340,7 +401,14 @@ try {
         $update->bind_param('iiii', $id, $position, $visibleValue, $pinnedValue);
         $update->execute();
         $update->close();
-        bk_json(['productId' => (int)$id, 'sortOrder' => $position, 'isVisible' => (bool)$visibleValue, 'isPinned' => (bool)$pinnedValue]);
+        $conn->commit();
+        bk_json([
+            'productId' => (int)$id,
+            'sortOrder' => $position,
+            'isVisible' => (bool)$visibleValue,
+            'isPinned' => (bool)$pinnedValue,
+            'isAvailable' => (bool)$availableValue,
+        ]);
     }
 
     if ($action === 'top-selling-reset') {

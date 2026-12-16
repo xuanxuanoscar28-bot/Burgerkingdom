@@ -20,6 +20,26 @@
         alert.textContent = message || "";
     }
 
+    function validateProduct(data) {
+        const errors = {};
+        const name = String(data.product_name || "").trim();
+        const description = String(data.description || "").trim();
+        const category = String(data.category || "");
+        const price = String(data.price || "").trim();
+
+        if (!name) errors.product_name = "Item name is required.";
+        else if (name.length > 160) errors.product_name = "Item name must be 160 characters or fewer.";
+        if (description.length > 2000) errors.description = "Description must be 2000 characters or fewer.";
+        if (!["Burger", "Side", "Drink", "Dessert"].includes(category)) {
+            errors.category = "Choose a menu category.";
+        }
+        if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(price) ||
+            !Number.isFinite(Number(price)) || Number(price) <= 0 || Number(price) > 999999.99) {
+            errors.price = "Enter a price greater than 0 and no more than RM 999,999.99, with up to 2 decimal places.";
+        }
+        return errors;
+    }
+
     function imagePath(value) {
         const path = String(value || "").trim();
         if (!path || path.indexOf("\\") !== -1 || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(path)) return "";
@@ -32,19 +52,24 @@
         $("#menu-item-count").textContent = products.length + " menu item" + (products.length === 1 ? "" : "s");
         $("#menu-items-table").innerHTML = products.length ? products.map(function (product) {
             const image = imagePath(product.image);
-            return "<tr><td>" + (image
+            return '<tr data-product-id="' + Number(product.product_id) + '"><td>' + (image
                 ? '<img class="menu-item-photo" src="' + esc(image) + '" alt="' + esc(product.product_name) + '">'
                 : '<span class="muted-text">No photo</span>') + "</td><td><strong>" + esc(product.product_name) +
                 "</strong></td><td>" + esc(product.category) + "</td><td>RM " + Number(product.price).toFixed(2) +
+                '</td><td><select data-availability aria-label="Availability for ' + esc(product.product_name) + '">' +
+                '<option value="1"' + (product.is_available ? " selected" : "") + '>Available</option>' +
+                '<option value="0"' + (!product.is_available ? " selected" : "") + '>Unavailable</option></select>' +
                 '</td><td><div class="menu-admin-actions"><button type="button" class="btn sm outline" data-edit-product="' +
-                Number(product.product_id) + '">Edit</button><button type="button" class="btn sm danger" data-delete-product="' +
-                Number(product.product_id) + '">Delete</button></div></td></tr>';
-        }).join("") : '<tr><td colspan="5" class="empty-cell">No menu items have been added.</td></tr>';
+                Number(product.product_id) + '">Edit</button>' + (product.has_purchases
+                    ? '<span class="muted-text">Purchased items cannot be deleted</span>'
+                    : '<button type="button" class="btn sm danger" data-delete-product="' + Number(product.product_id) + '">Delete</button>') +
+                "</div></td></tr>";
+        }).join("") : '<tr><td colspan="6" class="empty-cell">No menu items have been added.</td></tr>';
 
     }
 
     async function loadData() {
-        const result = await BKApi.get("api/products.php");
+        const result = await BKApi.get("api/products.php?view=management");
         if (!Array.isArray(result)) throw new Error("The product service returned invalid menu data.");
         products = result;
         renderProducts();
@@ -128,6 +153,11 @@
             category: $("#product-category").value,
             price: $("#product-price").value
         };
+        const validationErrors = validateProduct(data);
+        if (Object.keys(validationErrors).length) {
+            UI.showErrors(this, validationErrors);
+            return;
+        }
         if (productId) data.product_id = Number(productId);
         const hasPhoto = !productId && Boolean(selectedProductImage);
         try {
@@ -144,7 +174,8 @@
             showMessage(productId ? "Menu item updated. Its photo was left unchanged." :
                 (hasPhoto ? "Menu item and photo added." : "Menu item added."), "success");
         } catch (error) {
-            showMessage(error.message || "Could not save this menu item.", "error");
+            if (error.errors) UI.showErrors(this, error.errors);
+            else showMessage(error.message || "Could not save this menu item.", "error");
         }
     });
 
@@ -166,6 +197,34 @@
         event.preventDefault();
         imageDrop.classList.remove("is-dragging");
         selectProductImage(event.dataTransfer && event.dataTransfer.files[0]);
+    });
+
+    $("#menu-items-table").addEventListener("change", async function (event) {
+        const select = event.target.closest("[data-availability]");
+        if (!select) return;
+        const row = select.closest("tr[data-product-id]");
+        if (!row) return;
+        const productId = Number(row.dataset.productId);
+        const product = products.find(item => Number(item.product_id) === productId);
+        if (!product) return;
+        const isAvailable = select.value === "1";
+        if (isAvailable === product.is_available) return;
+
+        select.disabled = true;
+        try {
+            await BKApi.post("api/products.php", {
+                action: "availability-update",
+                product_id: productId,
+                is_available: isAvailable
+            });
+            product.is_available = isAvailable;
+            showMessage(product.product_name + " is now " + (isAvailable ? "available." : "unavailable."), "success");
+        } catch (error) {
+            select.value = product.is_available ? "1" : "0";
+            showMessage(error.message || "Could not update item availability.", "error");
+        } finally {
+            select.disabled = false;
+        }
     });
 
     $("#menu-items-table").addEventListener("click", async function (event) {

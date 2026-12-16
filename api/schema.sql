@@ -25,12 +25,26 @@ CREATE TABLE IF NOT EXISTS bk_users (
     email VARCHAR(190) NOT NULL UNIQUE,
     phone VARCHAR(32) NOT NULL DEFAULT '',
     password_hash VARCHAR(255) NOT NULL,
-    recovery_hash VARCHAR(64) NULL,
     role VARCHAR(32) NOT NULL DEFAULT 'customer',
     active TINYINT(1) NOT NULL DEFAULT 1,
     last_login_at DATETIME(6) NULL,
     created_at DATETIME(6) NOT NULL,
     KEY ix_bk_users_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS bk_password_reset_otps (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    email_hash CHAR(64) NOT NULL,
+    customer_id VARCHAR(64) NULL,
+    otp_hash CHAR(64) NOT NULL,
+    request_ip_hash CHAR(64) NOT NULL,
+    attempt_count TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    created_at_utc DATETIME(6) NOT NULL,
+    expires_at_utc DATETIME(6) NOT NULL,
+    consumed_at_utc DATETIME(6) NULL,
+    KEY ix_bk_reset_email_created (email_hash, created_at_utc),
+    KEY ix_bk_reset_ip_created (request_ip_hash, created_at_utc),
+    KEY ix_bk_reset_created (created_at_utc)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS bk_orders (
@@ -173,6 +187,7 @@ CREATE TABLE IF NOT EXISTS products (
     category VARCHAR(40) NOT NULL,
     image VARCHAR(500) NOT NULL DEFAULT '',
     stock INT UNSIGNED NOT NULL DEFAULT 100,
+    is_available TINYINT(1) NOT NULL DEFAULT 1,
     KEY ix_products_category (category),
     KEY ix_products_name (product_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

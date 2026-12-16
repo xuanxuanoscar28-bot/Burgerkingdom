@@ -26,6 +26,17 @@ Burger Kingdom is a PHP/MySQL-backed local web app with a simulated checkout. Ru
 
 The default database settings are `localhost:3306`, database `burger_kingdom`, user `root`, and a blank password. Set `BK_DB_HOST`, `BK_DB_PORT`, `BK_DB_NAME`, `BK_DB_USER`, and `BK_DB_PASSWORD` in the PHP/Apache environment before running setup if your MySQL credentials differ. Run setup again after schema changes; it preserves existing orders and is safe to repeat.
 
+## Customer password reset by email
+
+The Account page sends customer password-reset OTPs through an authenticated SMTP server. Configure these variables in the environment used by Apache, then restart Apache:
+
+- `BK_APP_SECRET`: at least 32 random characters used to protect reset records. Generate one with `& 'C:\xampp\php\php.exe' -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`.
+- `BK_SMTP_HOST`, `BK_SMTP_PORT`, `BK_SMTP_USERNAME`, and `BK_SMTP_PASSWORD`: your SMTP server and account credentials.
+- `BK_SMTP_ENCRYPTION`: `tls` for STARTTLS (commonly port 587) or `ssl` for implicit TLS (commonly port 465).
+- `BK_SMTP_FROM_EMAIL`: verified sender address for reset messages.
+
+Do not put SMTP credentials or the application secret in source control. Run `api/setup.php` after updating the schema. Reset codes are valid for 10 minutes, can be used once, and are rate-limited; the API does not reveal whether an email belongs to an account.
+
 Existing MySQL orders with a paid status are added to the payment ledger once, using their recorded paid time. Browser `localStorage` demo orders and payments are not imported. New simulated checkouts are saved as MySQL orders and payments and mirrored locally for the customer demo.
 
 ## Automatic daily sales reports

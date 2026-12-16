@@ -207,7 +207,7 @@ select option { background: var(--bk-panel); color: var(--bk-text); }
 .payment-method-row p { margin: 6px 0 0; }
 .staff-profile-mode .bk-hero { display: none; }
 #user-view.staff-profile-mode > #account-profile-grid { display: block; }
-.staff-only[hidden], #user-view.staff-profile-mode .btn[hidden] { display: none !important; }
+.staff-only[hidden], .admin-only[hidden], .customer-only[hidden], #user-view.staff-profile-mode .btn[hidden] { display: none !important; }
 .staff-profile-mode .staff-profile-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .staff-profile-heading h2 { margin: 0 0 4px; }
 .staff-profile-heading p { color: var(--bk-gold); margin: 0; }
